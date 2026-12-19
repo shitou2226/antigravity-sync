@@ -1,0 +1,54 @@
+[简体中文](README.md) · [Download](https://github.com/shitou2226/antigravity-sync/releases/latest) · [Issues](https://github.com/shitou2226/antigravity-sync/issues)
+
+![Antigravity Sync for Windows](docs/banner.svg)
+
+# Antigravity Sync
+
+Keep Simplified Chinese localization and selected plugins in sync after Google Antigravity updates on Windows. The scheduled task waits for the app to close, checks the installed version, and backs up each component before replacing it.
+
+## Get started
+
+Use Windows 10 or 11, Python 3.11+ with pythonw.exe, PowerShell, and curl. Git plugins also require Git for Windows. Extract the release ZIP and open PowerShell in the directory containing setup.ps1.
+
+Preview changes without installing anything.
+
+```powershell
+python .\sync.py check --plugins agy-capsule codex-supervisor superpowers plc-programming
+```
+
+Pick one configuration. Reinstalling replaces the existing selection.
+
+```powershell
+# Simplified Chinese only
+.\setup.ps1 -Action Install
+
+# Chinese and two installed plugins
+.\setup.ps1 -Action Install -Plugins agy-capsule,codex-supervisor
+
+# Plugins only
+.\setup.ps1 -Action Install -NoZh -Plugins superpowers,plc-programming
+```
+
+Exit Antigravity normally. The task checks local file metadata every five minutes while you are signed in. First run, changed client files or changed options trigger a sync. Failures retry hourly.
+
+## Sources and trust
+
+This independent project is unaffiliated with Google. Review upstream sources before enabling unattended updates. The tool does not update Antigravity itself or change permissions, proxies or debugging flags.
+
+- [Chinese localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) replaces resources/app.asar only after GitHub SHA-256 and embedded version checks.
+- [AGY Capsule](https://github.com/Lumidarin/agy-capsule) uses a stable tag archive and validates plugin identity and version. There is no independent signature check.
+- [Codex Supervisor](https://github.com/cxgit12138/codex-supervisor) uses a GitHub release ZIP with a digest check.
+- [Superpowers](https://github.com/obra/superpowers) and [PLC Programming](https://github.com/SmailG/plc-programming) require clean Git checkouts with canonical HTTPS origins. Updates are fast-forward only.
+
+Missing plugins are skipped. Release plugins are replaced as directories. Custom edits remain in backups and are not merged automatically. The default app location is `%LOCALAPPDATA%\Programs\antigravity`. Set the user variable `ANTIGRAVITY_DIR` for a different folder on the same volume. Plugins live in `%USERPROFILE%\.gemini\config\plugins`.
+
+## Inspect or undo
+
+```powershell
+.\setup.ps1 -Action Status
+.\setup.ps1 -Action Remove
+```
+
+Removal unregisters the task. Close the app and restore files from the matching version under `%LOCALAPPDATA%\AntigravitySync\backups`. Copy app.asar to resources or restore a plugin directory after moving the current copy aside. Git updates record the previous commit ID.
+
+Run `python -m unittest -v` for offline tests. Include only sanitized error messages in reports.

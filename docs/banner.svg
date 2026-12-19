@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">Antigravity Sync</title>
+<desc id="desc">Windows 上的反重力汉化与插件更新工具</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".24"><stop stop-color="#09162b"/><stop offset="1" stop-color="#14294a"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#37dfd9" stop-opacity=".22"/><stop offset="1" stop-color="#56aafb" stop-opacity="0"/></radialGradient>
+ <linearGradient id="orb" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#c2fff1"/><stop offset=".46" stop-color="#52d6e5"/><stop offset="1" stop-color="#4662ef"/></linearGradient>
+ <pattern id="stars" width="37" height="37" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#a6dfff" opacity=".22"/></pattern>
+</defs>
+<rect width="1200" height="330" rx="20" fill="url(#bg)"/>
+<path fill="url(#stars)" d="M710 0H1180Q1200 0 1200 20V310Q1200 330 1180 330H710Z"/>
+<ellipse cx="940" cy="165" rx="260" ry="164" fill="url(#glow)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<path d="M70 64H107" stroke="#74efda" stroke-width="4"/>
+<text x="122" y="70" font-size="17" fill="#82efdf" letter-spacing="3" font-weight="600">WINDOWS  /  COMMUNITY TOOL</text>
+<text x="65" y="164" font-size="76" letter-spacing="-3" font-weight="700" fill="#f8fbff">Antigravity <tspan fill="#80f4df">Sync</tspan></text>
+<text x="70" y="223" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" font-weight="500" fill="#ebf6ff">反重力升级后，自动同步汉化与插件</text>
+<text x="71" y="274" font-family="Consolas,monospace" font-size="18" fill="#9eb6d6">Version match   /   Local backups   /   On exit</text>
+</g>
+<g transform="translate(949 164) rotate(-24)">
+<g fill="none" stroke="#8ebcff"><ellipse rx="204" ry="94" opacity=".28"/><ellipse rx="168" ry="71" opacity=".56"/><circle r="122" stroke-dasharray="3 9" opacity=".52"/></g>
+<circle r="86" fill="url(#orb)"/>
+<path d="M-166 -9A168 71 0 1 0 166 -9" stroke="#cefcff" fill="none" stroke-width="3"/>
+<circle cx="-150" cy="32" r="9" fill="#93ffdf"/><circle cx="182" cy="-42" r="6" fill="#ffcd85"/>
+<g transform="rotate(24)" stroke="#102956" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-36 -14 A39 39 0 0 1 34 -19 L34 -36 M34 -19H17 M36 14 A39 39 0 0 1 -34 19 V36 M-34 19 H-17"/>
+</g></g></svg>

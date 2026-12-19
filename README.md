@@ -1,0 +1,94 @@
+[English](README.en.md) · [下载最新版本](https://github.com/shitou2226/antigravity-sync/releases/latest) · [报告问题](https://github.com/shitou2226/antigravity-sync/issues)
+
+![Antigravity Sync · Windows 反重力汉化与插件自动更新](docs/banner.svg)
+
+[![Windows tests](https://github.com/shitou2226/antigravity-sync/actions/workflows/checks.yml/badge.svg)](https://github.com/shitou2226/antigravity-sync/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/shitou2226/antigravity-sync?color=137969)](https://github.com/shitou2226/antigravity-sync/releases)
+![Python](https://img.shields.io/badge/Python-3.11%2B-356a99)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-1864ad)
+
+# Antigravity Sync
+
+**Google Antigravity 更新后又变回英文了？** 这个 Windows 工具会识别本机版本，匹配同版本简体中文资源，顺便更新你选中的插件。你正常退出反重力后，它会备份旧文件再安装。没有对应版本时，每小时重试一次。
+
+[快速上手](#快速上手) · [支持范围](#支持范围) · [查看状态](#查看状态) · [恢复与卸载](#恢复与卸载)
+
+## 快速上手
+
+需要 Windows 10/11、[Python 3.11 或更高版本](https://www.python.org/downloads/windows/) 和系统自带的 PowerShell、curl。Git 插件还需要 [Git for Windows](https://git-scm.com/download/win)。
+
+从 [Releases](https://github.com/shitou2226/antigravity-sync/releases/latest) 下载 ZIP，解压后进入包含 `setup.ps1` 的目录，在 PowerShell 中运行。
+
+**1. 先预览**　只查询版本，不改动反重力，也不注册任务。
+
+```powershell
+python .\sync.py check --plugins agy-capsule codex-supervisor superpowers plc-programming
+```
+
+**2. 选择一种安装方式**　只想保持中文界面，运行第一条即可。若 Windows 提示下载的脚本被锁定，先检查脚本内容，确认来源后在文件属性中解除锁定。
+
+```powershell
+# 仅同步简体中文资源
+.\setup.ps1 -Action Install
+
+# 同步汉化，以及已安装的 AGY Capsule 和 Codex Supervisor
+.\setup.ps1 -Action Install -Plugins agy-capsule,codex-supervisor
+
+# 保留原版界面，仅维护 Superpowers
+.\setup.ps1 -Action Install -NoZh -Plugins superpowers
+```
+
+**3. 正常退出反重力**　任务在当前用户登录期间每 5 分钟检查一次本地文件。首次安装、客户端文件变化或配置更改会触发同步。没有变化时跳过联网。再次运行安装命令可替换之前的选择。
+
+> 独立社区工具，与 Google 无隶属关系。安装会使用下表列出的上游代码，汉化会替换客户端的 `resources/app.asar`。启用前请确认信任相应来源。工具不修改命令审批、代理或调试端口。
+
+## 支持范围
+
+| 组件 | 更新依据 | 安装前检查 |
+| --- | --- | --- |
+| [简体中文](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | 与客户端版本完全相同的发布标签 | GitHub SHA-256、ASAR 内部版本及入口 |
+| [AGY Capsule](https://github.com/Lumidarin/agy-capsule) | 最新稳定版源码标签 | 插件名称与版本，源码包无独立签名校验 |
+| [Codex Supervisor](https://github.com/cxgit12138/codex-supervisor) | 最新稳定版 ZIP | GitHub SHA-256、插件名称与版本 |
+| [Superpowers](https://github.com/obra/superpowers) | 上游默认分支 | HTTPS 来源、干净工作区、仅快进 |
+| [PLC Programming](https://github.com/SmailG/plc-programming) | 上游默认分支 | 同上 |
+
+插件必须已安装在 `%USERPROFILE%\.gemini\config\plugins`。两个发布包插件会整体替换目录，手改内容保留在备份里，不自动合并。Git 插件支持指向检出目录的链接。工具不负责安装或升级反重力本体。
+
+## 查看状态
+
+```powershell
+.\setup.ps1 -Action Status
+```
+
+一次版本检查的示例输出如下。时间戳已省略。
+
+```text
+Antigravity 2.42.0 | check
+zh | current
+agy-capsule | current
+codex-supervisor | current
+superpowers | current
+plc-programming | current
+```
+
+| 日志 | 含义 |
+| --- | --- |
+| `current` | 当前版本已匹配 |
+| `available` | 预览发现更新 |
+| `Waiting for Antigravity to exit` | 客户端仍在运行，关掉托盘进程后等待下一轮 |
+| `not installed` | 跳过未安装的插件 |
+| `curl.exe exited 22` | 检查 GitHub 是否已有同版本发布，或是否触发了访问频率限制 |
+
+日志和状态位于 `%LOCALAPPDATA%\AntigravitySync`。默认客户端位置为 `%LOCALAPPDATA%\Programs\antigravity`。自定义目录可设置用户环境变量 `ANTIGRAVITY_DIR` 指向包含 Antigravity.exe 的文件夹，重新登录后生效。文件替换需要目标与备份在同一磁盘。
+
+## 恢复与卸载
+
+1. 运行 `.\setup.ps1 -Action Remove` 移除定时任务。已安装的汉化、插件和备份会保留。
+2. 退出反重力，在 `%LOCALAPPDATA%\AntigravitySync\backups` 中找到与当前版本一致的备份。
+3. 汉化可将备份的 `app.asar` 复制回客户端 `resources`。插件可先重命名现有目录，再复制回同名备份。Git 插件记录了更新前的提交号，可在对应仓库检查差异后恢复。
+
+## 参与维护
+
+运行 `python -m unittest -v` 即可离线测试。欢迎提交 [Issue](https://github.com/shitou2226/antigravity-sync/issues)，附上客户端版本、插件名和脱敏后的报错。不要附带登录信息或完整配置。
+
+感谢上表各项目维护者。此仓库只分发同步工具，汉化包和插件从各自项目获取。

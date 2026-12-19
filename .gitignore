@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.log
+*.asar
+*.zip
+*.tgz
+.env*
+.venv/
+.ruff_cache/
+state.json
+backups/
