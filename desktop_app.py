@@ -9,6 +9,7 @@ import struct
 import sys
 import tempfile
 import threading
+import time
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -238,7 +239,7 @@ def probe(n, v):
             return ("current", "已是最新")
         if isinstance(item, str):
             return ("skip", "未安装" if item == "not installed" else "需要 Git 检出")
-        return ("available", "可更新 " + item.get("tag_name", item.get("sha", "")[:7]))
+        return ("available", "可更新 " + item.get("tag_name", item.get("sha", v)[:7]))
     except Exception as e:
         return ("error", problem(e))
 
@@ -478,11 +479,35 @@ def markup():
     )
 
 
+def cached_releases(fetch):
+    """Reuse only GitHub release metadata between check and install."""
+    cache = {}
+
+    def get(url, dest=None):
+        if (
+            dest is not None
+            or not url.startswith("https://api.github.com/repos/")
+            or "/releases/" not in url
+        ):
+            return fetch(url, dest) if dest is not None else fetch(url)
+        now = time.monotonic()
+        entry = cache.get(url)
+        if entry is None or now - entry[0] >= 180:
+            value = fetch(url)
+            if len(cache) >= 32:
+                cache.clear()
+            cache[url] = (now, value)
+        return cache[url][1].copy()
+
+    return get
+
+
 def start():
     HOME.mkdir(parents=True, exist_ok=True)
     sync.running = fast_running
     if sys.argv[1:] == ["--watch"]:
         return watch()
+    sync.get = cached_releases(sync.get)
     if (ROOT / "desktop/NOTICE.txt").exists():
         shutil.copyfile(ROOT / "desktop/NOTICE.txt", HOME / "NOTICE.txt")
     if prefs().get("folder"):
@@ -503,8 +528,6 @@ def start():
     w.events.closing += lambda: not LOCK.locked()
 
     def smoke():
-        import time
-
         for _ in range(160):
             if w.evaluate_js("document.querySelectorAll('#list .row').length>0"):
                 break
@@ -525,6 +548,17 @@ def start():
             report["states"] = w.evaluate_js(
                 "Array.from(document.querySelectorAll('#list .pill'),e=>e.textContent)"
             )
+        w.evaluate_js("document.getElementById('market').click()")
+        for _ in range(80):
+            time.sleep(0.1)
+            if w.evaluate_js("document.querySelectorAll('#cards article').length>0"):
+                break
+        report["market"] = w.evaluate_js(
+            "document.querySelectorAll('#cards article').length"
+        )
+        report["language"] = w.evaluate_js(
+            "!!document.getElementById('en') && !!document.getElementById('zh')"
+        )
         sync.save(HOME / "desktop-test.json", report)
         w.destroy()
 

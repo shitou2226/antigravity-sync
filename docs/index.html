@@ -533,6 +533,7 @@
 
     .option-group-title {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -865,6 +866,34 @@
       color: var(--text-secondary);
     }
 
+    .desktop-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .spec-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: rgba(13, 21, 39, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .desktop-frame {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 24px;
+      border-radius: 20px;
+      border: 1px solid rgba(148, 179, 224, 0.24);
+      box-shadow: var(--shadow-glow);
+    }
+
     /* Operations & Recovery */
     .ops-grid {
       display: grid;
@@ -886,6 +915,10 @@
       font-size: 0.86rem;
       color: #e2e8f0;
       overflow-x: auto;
+    }
+
+    .mini-cmd .copy-inline {
+      flex-shrink: 0;
     }
 
     .sample-output {
@@ -942,12 +975,13 @@
     }
 
     .notice-box {
-      margin-top: 16px;
-      padding: 14px 16px;
+      margin-top: 18px;
+      padding: 15px 18px;
       border-radius: var(--radius-md);
       background: rgba(56, 189, 248, 0.07);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      font-size: 0.85rem;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-left: 3px solid var(--accent-cyan);
+      font-size: 0.86rem;
       color: var(--text-secondary);
     }
 
@@ -1001,6 +1035,10 @@
     }
 
     @media (max-width: 760px) {
+      .container {
+        padding: 0 18px;
+      }
+
       .nav-links,
       .header-actions {
         display: none;
@@ -1012,8 +1050,12 @@
         gap: 6px;
       }
 
+      section {
+        padding: 34px 0;
+      }
+
       .hero {
-        padding-top: 34px;
+        padding: 30px 0 28px;
       }
 
       .hero-facts,
@@ -1030,6 +1072,93 @@
       .status-list li {
         grid-template-columns: 1fr;
         gap: 3px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .table-wrap {
+        border: 0;
+        background: transparent;
+        overflow-x: visible;
+      }
+
+      table, thead, tbody, tr, td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: grid;
+        gap: 12px;
+      }
+
+      tbody tr {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+      }
+
+      tbody td {
+        display: grid;
+        grid-template-columns: 88px 1fr;
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px dashed rgba(148, 179, 224, 0.12);
+        font-size: 0.85rem;
+      }
+
+      tbody td:first-child {
+        grid-template-columns: 1fr;
+        padding-top: 0;
+        font-size: 0.96rem;
+      }
+
+      tbody td:first-child::before {
+        display: none;
+      }
+
+      tbody td:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 14px;
+      }
+
+      .hero-cta {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .terminal-bar {
+        gap: 8px;
+      }
+
+      .mode-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .copy-btn {
+        width: 100%;
+        justify-content: center;
       }
     }
   </style>
@@ -1117,7 +1246,6 @@
             </a>
             <a class="btn btn-ghost" href="#generator">脚本版命令</a>
             <a class="btn btn-ghost" href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-            <a class="btn btn-ghost" href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English</a>
           </div>
 
           <div class="hero-facts">
@@ -1248,7 +1376,7 @@
             <div class="section-kicker">Core Architecture</div>
             <h2>更新如何进行</h2>
           </div>
-          <p class="section-note">保留原有代理、命令审批和调试设置。客户端本体仍由官方更新。</p>
+          <p class="section-note">反重力由官方更新。Sync 在你退出后同步所选组件。</p>
         </div>
 
         <div class="features-grid">
@@ -1262,7 +1390,7 @@
             </div>
             <h3>自动匹配反重力版本</h3>
             <p>
-              自动探测本机 <code class="inline-code">Antigravity.exe</code> 版本号，仅获取完全同标签的简体中文包；若对应版本尚未发布，每小时重试一次。插件每 6 小时巡检一次。
+              自动探测本机 <code class="inline-code">Antigravity.exe</code> 版本号，仅获取完全同标签的简体中文包。若对应版本尚未发布，每小时重试一次。插件每 6 小时巡检一次。
             </p>
           </article>
 
@@ -1275,7 +1403,7 @@
             </div>
             <h3>简体中文校验与安全备份</h3>
             <p>
-              汉化包来自社区项目，安装前严格校验 GitHub SHA-256、ASAR 内部版本与入口；等待反重力完全退出后，先备份旧 <code class="inline-code">resources/app.asar</code> 再替换。
+              汉化包来自社区项目，安装前校验 GitHub SHA-256、ASAR 内部版本与入口。反重力完全退出后，先备份旧 <code class="inline-code">resources/app.asar</code> 再替换。
             </p>
           </article>
 
@@ -1319,12 +1447,23 @@
       </div>
     </section>
 
-    <section class="container" id="desktop">
-  <div class="section-kicker">WINDOWS DESKTOP · V0.3.0</div>
-  <h2>一个窗口，管理汉化与插件</h2>
-  <p style="color:#abbed7;line-height:1.85">退出反重力后，一键汉化或从同版本备份恢复英文。插件市场支持反重力、Codex 和 DeepSeek Harness 在线搜索。需要系统 WebView2，Git 插件另需 Git for Windows。桌面版未签名，可在发布页核对 SHA-256。</p>
-  <img src="desktop.png" loading="lazy" alt="Antigravity Sync 桌面客户端的同步中心、计划任务与恢复面板" width="1120" height="736" style="display:block;width:100%;height:auto;margin:24px auto;border-radius:20px;border:1px solid #243954">
-</section>
+    <section id="desktop">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">WINDOWS DESKTOP · V0.3.0</div>
+            <h2>一个窗口，管理汉化与插件</h2>
+          </div>
+          <p class="section-note">退出反重力后，一键汉化或从同版本备份恢复英文。插件市场支持反重力、Codex 与 DeepSeek Harness 搜索。</p>
+        </div>
+        <div class="desktop-specs" aria-label="运行环境与校验说明">
+          <a class="spec-chip" href="https://github.com/shitou2226/antigravity-sync/releases/download/v0.3.0/demo.mp4">观看 60 秒演示 ↗</a><span class="spec-chip">WebView2</span>
+          <span class="spec-chip">Git 插件需 Git for Windows</span>
+          <span class="spec-chip">EXE 未签名 · 发布页可核对 SHA-256</span>
+        </div>
+        <img class="desktop-frame" src="desktop.png" loading="lazy" alt="Antigravity Sync 桌面客户端的同步中心、计划任务与恢复面板" width="1120" height="736">
+      </div>
+    </section>
 <!-- Interactive Command Generator -->
     <section id="generator">
       <div class="container">
@@ -1355,7 +1494,7 @@
                     <span class="option-tag option-tag-default">默认开启</span>
                   </div>
                   <div class="option-meta">
-                    自动匹配与本机客户端完全相同的发布标签，校验 GitHub SHA-256、ASAR 内部版本与入口；取消勾选将附带 <code class="inline-code">-NoZh</code> 保留原版界面。
+                    自动匹配同版本发布包并校验 SHA-256 与 ASAR 入口。取消勾选将附带 <code class="inline-code">-NoZh</code> 保留英文界面。
                   </div>
                 </div>
               </label>
@@ -1370,7 +1509,7 @@
               </div>
 
               <div class="guard-alert" id="guardAlert" role="status">
-                根据 <code class="inline-code">setup.ps1</code> 规则：若取消「简体中文汉化」，必须至少选择一个插件；已保留当前有效选择。
+                取消「简体中文汉化」时，至少需选择一个插件。
               </div>
             </div>
 
@@ -1400,13 +1539,13 @@
               </div>
 
               <div class="command-summary" id="commandSummary">
-                <strong>当前配置：</strong>仅同步简体中文资源，不更新插件；注册计划任务 <code class="inline-code">AntigravitySync-Windows</code>，登录期间每 5 分钟检查一次。
+                <strong>当前配置：</strong>仅同步简体中文资源，不更新插件。注册计划任务 <code class="inline-code">AntigravitySync-Windows</code>，登录期间每 5 分钟检查一次。
               </div>
 
               <ul class="tip-list">
-                <li>若 Windows 提示下载的脚本被锁定，请先审阅脚本内容，确认来源后在文件属性中勾选「解除锁定」。</li>
-                <li>插件必须已存在于 <code class="inline-code">%USERPROFILE%\.gemini\config\plugins</code>，未安装的插件会被自动跳过。</li>
-                <li>再次运行安装命令即可覆盖之前的选择，无需先卸载。</li>
+                <li>若脚本被 Windows 锁定，确认来源后在文件属性中勾选「解除锁定」。</li>
+                <li>仅更新 <code class="inline-code">%USERPROFILE%\.gemini\config\plugins</code> 中已安装的插件。</li>
+                <li>重新运行安装命令即可更新组件选择。</li>
               </ul>
             </div>
           </div>
@@ -1422,7 +1561,7 @@
             <div class="section-kicker">Supported Components</div>
             <h2>支持范围与安装前校验</h2>
           </div>
-          <p class="section-note">此工具仅分发同步脚本，所有汉化资源与插件均直接从各自上游公开仓库获取并按规则校验。</p>
+          <p class="section-note">汉化资源与插件均直接从各自上游公开仓库拉取并按规则校验。</p>
         </div>
 
         <div class="table-wrap">
@@ -1442,7 +1581,7 @@
         </div>
 
         <p class="scope-note">
-          非 Git 插件更新时会整体替换插件目录，本地手改内容会保留在备份目录中，不自动合并；Git 插件支持指向检出目录的符号链接或目录链接。
+          非 Git 插件更新时整体替换目录（旧版保留在备份目录中，不自动合并手改内容）。Git 插件支持指向检出目录的符号链接或目录链接。
         </p>
       </div>
     </section>
@@ -1483,7 +1622,7 @@
 
           <div class="panel">
             <h3>目录位置、恢复与卸载</h3>
-            <p>如需停用自动同步，执行移除命令即可；已安装的汉化、插件和备份文件都会保留：</p>
+            <p>如需停用自动同步，执行移除命令即可。已安装的汉化、插件和备份文件都会保留：</p>
 
             <div class="mini-cmd">
               <span>.\setup.ps1 -Action Remove</span>
@@ -1492,15 +1631,15 @@
 
             <ul class="path-list">
               <li><strong>日志与备份目录：</strong><code class="inline-code">%LOCALAPPDATA%\AntigravitySync</code>（备份位于 <code class="inline-code">backups</code> 子目录，需与客户端位于同一磁盘）。</li>
-              <li><strong>客户端默认位置：</strong><code class="inline-code">%LOCALAPPDATA%\Programs\antigravity</code>；自定义路径可设置用户环境变量 <code class="inline-code">ANTIGRAVITY_DIR</code> 指向含 <code class="inline-code">Antigravity.exe</code> 的文件夹（重新登录后生效）。</li>
-              <li><strong>恢复汉化与插件：</strong>退出反重力后，将对应版本备份中的 <code class="inline-code">app.asar</code> 复制回客户端 <code class="inline-code">resources</code>；发布包插件可重命名现目录后拷回备份；Git 插件记录了更新前提交号，可检查差异后回退。</li>
+              <li><strong>客户端默认位置：</strong><code class="inline-code">%LOCALAPPDATA%\Programs\antigravity</code>。自定义路径可设置用户环境变量 <code class="inline-code">ANTIGRAVITY_DIR</code> 指向含 <code class="inline-code">Antigravity.exe</code> 的文件夹（重新登录后生效）。</li>
+              <li><strong>恢复汉化与插件：</strong>退出反重力后，将对应版本备份中的 <code class="inline-code">app.asar</code> 复制回客户端 <code class="inline-code">resources</code>。发布包插件可重命名现目录后拷回备份。Git 插件记录了更新前提交号，可检查差异后回退。</li>
               <li><strong>离线测试：</strong>仓库根目录运行 <code class="inline-code">python -m unittest -v</code> 即可完成离线单元测试。</li>
             </ul>
-
-            <div class="notice-box">
-              <strong>社区免责声明：</strong>独立社区工具，与 Google 无隶属关系。汉化会替换客户端的 <code class="inline-code">resources/app.asar</code>，启用前请确认信任上表所列上游来源。提交 Issue 时请附上客户端版本、插件名和脱敏报错，切勿附带登录信息或完整配置。
-            </div>
           </div>
+        </div>
+
+        <div class="notice-box">
+          <strong>反馈问题</strong>　请附客户端版本、插件名和脱敏后的报错。
         </div>
       </div>
     </section>
@@ -1509,7 +1648,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>Antigravity Sync</strong> · 仅分发同步工具，汉化包与插件均源自各自上游项目维护者。
+        <strong>Antigravity Sync</strong> · Windows 社区工具 · MIT
       </div>
       <div class="footer-links">
         <a href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">最新版本</a>
@@ -1584,7 +1723,7 @@
     "repoUrl": "https://github.com/addyosmani/agent-skills",
     "kindLabel": "稳定版标签 / Git",
     "updateBasis": "稳定版标签或 Git 快进",
-    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
+    "preflightCheck": "来源、名称、版本、入口或 Git 工作区",
     "compatNote": "标签归档无独立签名，Git 仓库仅快进"
   },
   {
@@ -1593,7 +1732,7 @@
     "repoUrl": "https://github.com/K-Dense-AI/scientific-agent-skills",
     "kindLabel": "稳定版标签 / Git",
     "updateBasis": "稳定版标签或 Git 快进",
-    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
+    "preflightCheck": "来源、名称、版本、入口或 Git 工作区",
     "compatNote": "标签归档无独立签名，Git 仓库仅快进"
   },
   {
@@ -1602,7 +1741,7 @@
     "repoUrl": "https://github.com/google/elephant-goldfish-model",
     "kindLabel": "稳定版标签 / Git",
     "updateBasis": "稳定版标签或 Git 快进",
-    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
+    "preflightCheck": "来源、名称、版本、入口或 Git 工作区",
     "compatNote": "标签归档无独立签名，Git 仓库仅快进"
   },
   {
@@ -1611,8 +1750,8 @@
     "repoUrl": "https://github.com/INK-Q/agy-fast",
     "kindLabel": "稳定版标签 / Git",
     "updateBasis": "稳定版标签或 Git 快进",
-    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
-    "compatNote": "需要 Node.js 20+"
+    "preflightCheck": "来源、名称、版本、入口或 Git 工作区",
+    "compatNote": "需要 Node.js 20+。归档无独立签名，Git 仅快进"
   }
       ];
 
@@ -1651,7 +1790,7 @@
         scopeTableBody.innerHTML = rows.map(function (item) {
           return (
             '<tr>' +
-              '<td>' +
+              '<td data-label="组件">' +
                 '<a class="component-link" href="' + escapeHtml(item.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
                   escapeHtml(item.name) +
                   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1660,9 +1799,9 @@
                   '</svg>' +
                 '</a>' +
               '</td>' +
-              '<td>' + escapeHtml(item.updateBasis) + '</td>' +
-              '<td>' + escapeHtml(item.preflightCheck) + '</td>' +
-              '<td>' + escapeHtml(item.compatNote) + '</td>' +
+              '<td data-label="更新依据">' + escapeHtml(item.updateBasis) + '</td>' +
+              '<td data-label="安装前检查">' + escapeHtml(item.preflightCheck) + '</td>' +
+              '<td data-label="替换与兼容性说明">' + escapeHtml(item.compatNote) + '</td>' +
             '</tr>'
           );
         }).join('');
@@ -1749,7 +1888,7 @@
           ? '仅执行一次版本查询预览，不改动反重力文件，也不注册计划任务。'
           : '注册并启动计划任务 AntigravitySync-Windows，登录期间每 5 分钟检查一次本地变化。';
 
-        return '<strong>当前配置：</strong>' + escapeHtml(scopeParts.join('，')) + '；' + escapeHtml(actionDesc);
+        return '<strong>当前配置：</strong>' + escapeHtml(scopeParts.join('，')) + '。' + escapeHtml(actionDesc);
       }
 
       function syncUI() {

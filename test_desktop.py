@@ -164,3 +164,18 @@ class DesktopTests(unittest.TestCase):
         ):
             self.assertTrue(self.api.plugin("codex", key, "安装")["ok"])
             run.assert_called_once_with("add", key)
+
+    def test_release_cache(self):
+        from unittest.mock import Mock
+
+        fetch = Mock(return_value={"tag_name": "v1"})
+        get = gui.cached_releases(fetch)
+        url = "https://api.github.com/repos/example/test/releases/latest"
+        with patch.object(gui.time, "monotonic", side_effect=[0, 100, 181]):
+            get(url)["pinned"] = "local"
+            self.assertNotIn("pinned", get(url))
+            self.assertEqual(fetch.call_count, 1)
+            get(url)
+            get(url, self.file)
+            get("https://api.github.com/search/repositories")
+            self.assertEqual(fetch.call_count, 4)
