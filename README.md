@@ -25,7 +25,7 @@
 python .\sync.py check --plugins agy-capsule codex-supervisor superpowers plc-programming
 ```
 
-**2. 选择一种安装方式**　只想保持中文界面，运行第一条即可。若 Windows 提示下载的脚本被锁定，先检查脚本内容，确认来源后在文件属性中解除锁定。
+**2. 选择一种安装方式**　只想保持中文界面，运行第一条即可。若 Windows 提示下载的脚本被锁定，先检查脚本内容，确认来源后在文件属性中解除锁定。如果系统执行策略禁止脚本，请按组织规则处理，也可用 Python 直接预览。
 
 ```powershell
 # 仅同步简体中文资源
@@ -38,7 +38,7 @@ python .\sync.py check --plugins agy-capsule codex-supervisor superpowers plc-pr
 .\setup.ps1 -Action Install -NoZh -Plugins superpowers
 ```
 
-**3. 正常退出反重力**　任务在当前用户登录期间每 5 分钟检查一次本地文件。首次安装、客户端文件变化或配置更改会触发同步。没有变化时跳过联网。再次运行安装命令可替换之前的选择。
+**3. 正常退出反重力**　任务在当前用户登录期间每 5 分钟检查一次本地文件。首次安装、客户端文件变化或配置更改会触发同步。已选插件每 6 小时巡检一次，其余时间无变化则跳过联网。再次运行安装命令可替换之前的选择。
 
 > 独立社区工具，与 Google 无隶属关系。安装会使用下表列出的上游代码，汉化会替换客户端的 `resources/app.asar`。启用前请确认信任相应来源。工具不修改命令审批、代理或调试端口。
 
@@ -51,10 +51,10 @@ python .\sync.py check --plugins agy-capsule codex-supervisor superpowers plc-pr
 | [Codex Supervisor](https://github.com/cxgit12138/codex-supervisor) | 最新稳定版 ZIP | GitHub SHA-256、插件名称与版本 |
 | [Superpowers](https://github.com/obra/superpowers) | 上游默认分支 | HTTPS 来源、干净工作区、仅快进 |
 | [PLC Programming](https://github.com/SmailG/plc-programming) | 上游默认分支 | 同上 |
-| [Agent Skills](https://github.com/addyosmani/agent-skills) | 工程开发与代码审查 | 原生插件，支持发布标签与 Git |
-| [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 科研与数据分析 | 原生插件，支持发布标签与 Git |
-| [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) | Google 文档起草与交叉审阅 | 原生插件 ID 为 `egm`，支持发布标签与 Git |
-| [AGY Fast](https://github.com/INK-Q/agy-fast) | 批量搜索、编辑、代码定位 | 额外检查预构建的 MCP 入口，需要 Node.js 20+ |
+| [Agent Skills](https://github.com/addyosmani/agent-skills) | 稳定版标签或 Git 快进 | 核对来源与技能目录 |
+| [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 稳定版标签或 Git 快进 | 核对来源与技能目录 |
+| [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) | 稳定版标签或 Git 快进 | 插件目录使用 `egm`，核对技能入口 |
+| [AGY Fast](https://github.com/INK-Q/agy-fast) | 稳定版标签或 Git 快进 | 额外检查预构建的 MCP 入口，需要 Node.js 20+ |
 
 **启用上述四个原生插件的自动更新**　下面的命令也会保留中文同步。需要同时维护其他插件时，将它们一起写入列表。
 
@@ -62,7 +62,7 @@ python .\sync.py check --plugins agy-capsule codex-supervisor superpowers plc-pr
 .\setup.ps1 -Action Install -Plugins agent-skills,scientific-agent-skills,egm,agy-fast
 ```
 
-这四个插件按安装形式选择更新方式。Git 检出只允许快进，普通目录使用上游稳定版标签，校验仓库、名称、版本与入口。标签归档无独立签名。工具不运行第三方安装脚本，不安装额外依赖。插件自身的钩子和工具可能在客户端启用后运行。
+这四个插件按安装形式选择更新方式。Git 检出只允许快进，普通目录将上游稳定版标签解析为提交号再下载，校验仓库、名称、版本与入口。标签归档无独立签名。工具不运行第三方安装脚本，不安装额外依赖。插件自身的钩子和工具可能在客户端启用后运行。
 
 插件必须已安装在 `%USERPROFILE%\.gemini\config\plugins`。非 Git 插件会整体替换目录，手改内容保留在备份里，不自动合并。Git 插件支持指向检出目录的链接。工具不负责安装或升级反重力本体。
 
@@ -91,7 +91,7 @@ plc-programming | current
 | `not installed` | 跳过未安装的插件 |
 | `curl.exe exited 22` | 检查 GitHub 是否已有同版本发布，或是否触发了访问频率限制 |
 
-日志和状态位于 `%LOCALAPPDATA%\AntigravitySync`。默认客户端位置为 `%LOCALAPPDATA%\Programs\antigravity`。自定义目录可设置用户环境变量 `ANTIGRAVITY_DIR` 指向包含 Antigravity.exe 的文件夹，重新登录后生效。文件替换需要目标与备份在同一磁盘。
+日志和状态位于 `%LOCALAPPDATA%\AntigravitySync`。默认客户端位置为 `%LOCALAPPDATA%\Programs\antigravity`。自定义目录可设置用户环境变量 `ANTIGRAVITY_DIR` 指向包含 Antigravity.exe 的文件夹，重新登录后生效。汉化支持跨盘安装。非 Git 插件目录和备份需在同一磁盘。
 
 ## 恢复与卸载
 

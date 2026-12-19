@@ -183,6 +183,14 @@ def git(name, *args):
     )
 
 
+def source_url(plugin):
+    url = plugin.get("repository", "")
+    if isinstance(url, dict):
+        url = url.get("url", "")
+    require(isinstance(url, str), "Invalid repository field")
+    return url.removeprefix("git+").removesuffix(".git").lower()
+
+
 def plan(name, ver):
     base = "https://api.github.com/repos/" + SOURCES[name]
     if name == "zh":
@@ -225,12 +233,21 @@ def plan(name, ver):
     require(plugin["name"] == name, "Plugin identity mismatch")
     if name in NATIVE:
         require(
-            plugin.get("repository", "").removesuffix(".git").lower()
-            == "https://github.com/" + SOURCES[name].lower(),
+            source_url(plugin) == "https://github.com/" + SOURCES[name].lower(),
             "Unexpected plugin source",
         )
     j = get(base + "/releases/latest")
     if semver(j["tag_name"].removeprefix("v")) > semver(plugin["version"]):
+        if name == "codex-supervisor":
+            asset = next(a for a in j["assets"] if a["name"] == "codex-supervisor.zip")
+            require(
+                re.fullmatch("sha256:[a-f0-9]{64}", asset.get("digest") or ""),
+                "Missing ZIP digest",
+            )
+        else:
+            commit = get(base + "/commits/" + j["tag_name"])["sha"]
+            require(re.fullmatch("[a-f0-9]{40}", commit), "Invalid release commit")
+            j["pinned"] = commit
         return j
     return None
 
@@ -238,7 +255,10 @@ def plan(name, ver):
 def unpack_plugin(archive, name, tree):
     """Only regular files, with Windows-safe paths and bounded output."""
 
+    remaining = 512 * 1024 * 1024 if name != "codex-supervisor" else 256 * 1024 * 1024
+
     def put(member, stream):
+        nonlocal remaining
         rel = Path(member)
         require(
             member
@@ -254,7 +274,10 @@ def unpack_plugin(archive, name, tree):
         require(dst.resolve().is_relative_to(tree.resolve()), "Archive escapes staging")
         dst.parent.mkdir(parents=True, exist_ok=True)
         with dst.open("xb") as out:
-            shutil.copyfileobj(stream, out)
+            while chunk := stream.read(1024 * 1024):
+                remaining -= len(chunk)
+                require(remaining >= 0, "Unpacked archive too large")
+                out.write(chunk)
 
     if name == "agy-capsule" or name in NATIVE:
         with tarfile.open(archive) as arc:
@@ -292,11 +315,13 @@ def unpack_plugin(archive, name, tree):
                     put(m.filename, arc.open(m))
 
 
+class ClientChanged(ValueError):
+    """The user reopened the app, or the updater changed the installed version."""
+
+
 def guard(ver):
-    require(
-        version() == ver and not running(),
-        "Close Antigravity first or recheck the version",
-    )
+    if running() or version() != ver:
+        raise ClientChanged("Wait until the client exits")
 
 
 def swap(src, dst, backup):
@@ -314,7 +339,6 @@ def apply(name, j, ver):
     backup = (
         HOME / "backups" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-" + ver)
     )
-    backup.mkdir(parents=True)
     with tempfile.TemporaryDirectory(dir=HOME) as tmp:
         stage = Path(tmp)
         archive = stage / "download"
@@ -322,8 +346,14 @@ def apply(name, j, ver):
             get(j["browser_download_url"], archive)
             verify_asar(archive, j["digest"][7:], ver)
             guard(ver)
+            backup.mkdir(parents=True)
             shutil.copy2(ASAR, backup / "app.asar")
-            archive.replace(ASAR)
+            with tempfile.TemporaryDirectory(dir=ASAR.parent) as folder:
+                local = Path(folder) / "staged.asar"
+                shutil.copy2(archive, local)
+                require(sha(local.read_bytes()) == j["digest"][7:], "Staging mismatch")
+                guard(ver)
+                local.replace(ASAR)
         elif checkout(name):
             git(
                 name,
@@ -335,6 +365,7 @@ def apply(name, j, ver):
             guard(ver)
             require(not git(name, "status", "--porcelain"), "Local edits detected")
             git(name, "merge-base", "--is-ancestor", "HEAD", j["sha"])
+            backup.mkdir(parents=True)
             (backup / (name + ".commit")).write_text(git(name, "rev-parse", "HEAD"))
             git(name, "merge", "--ff-only", j["sha"])
         else:
@@ -343,8 +374,8 @@ def apply(name, j, ver):
                 get(
                     "https://codeload.github.com/"
                     + SOURCES[name]
-                    + "/tar.gz/refs/tags/"
-                    + tag,
+                    + "/tar.gz/"
+                    + j["pinned"],
                     archive,
                 )
             else:
@@ -363,8 +394,7 @@ def apply(name, j, ver):
             )
             if name in NATIVE:
                 require(
-                    plugin.get("repository", "").removesuffix(".git").lower()
-                    == "https://github.com/" + SOURCES[name].lower(),
+                    source_url(plugin) == "https://github.com/" + SOURCES[name].lower(),
                     "Unexpected archive source",
                 )
                 entry = tree / (
@@ -372,6 +402,7 @@ def apply(name, j, ver):
                 )
                 require(entry.exists(), "Missing plugin runtime")
             guard(ver)
+            backup.mkdir(parents=True)
             swap(tree, PLUGINS / name, backup / name)
     return backup
 
@@ -385,7 +416,21 @@ def record(message):
 
 
 def signature():
+    require(
+        EXE.is_file() and ASAR.is_file(),
+        "Missing installation files. Set ANTIGRAVITY_DIR.",
+    )
     return [x for p in (EXE, ASAR) for x in (p.stat().st_size, p.stat().st_mtime_ns)]
+
+
+def load_state(path):
+    try:
+        obj = load(path)
+        if isinstance(obj, dict) and isinstance(obj.get("retry", 0), (int, float)):
+            return obj
+    except (FileNotFoundError, ValueError):
+        pass
+    return {}
 
 
 def due(state, sig, targets, now):
@@ -422,7 +467,7 @@ def main():
         if (
             args.mode == "watch"
             and state.exists()
-            and not due(load(state), sig, targets, time.time())
+            and not due(load_state(state), sig, targets, time.time())
         ):
             return 0
         v = version()
@@ -446,6 +491,9 @@ def main():
                     )
                 else:
                     record(name + " | installed, backup " + apply(name, item, v).name)
+            except ClientChanged:
+                record("Client restarted during download; retrying next cycle")
+                return 0
             except (
                 OSError,
                 ValueError,
@@ -480,6 +528,8 @@ def main():
             }
             if failed:
                 data["retry"] = time.time() + 3600
+            elif any(t != "zh" for t in targets):
+                data["retry"] = time.time() + 21600
             save(state, data)
         return int(bool(failed))
 

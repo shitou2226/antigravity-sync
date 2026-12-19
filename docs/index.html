@@ -371,16 +371,6 @@
       display: block;
     }
 
-    .orbit-spin-slow {
-      transform-origin: 240px 225px;
-      animation: orbit-float 22s linear infinite;
-    }
-
-    .orbit-spin-reverse {
-      transform-origin: 240px 225px;
-      animation: orbit-float-rev 30s linear infinite;
-    }
-
     .star-twinkle {
       animation: twinkle 4.2s ease-in-out infinite;
     }
@@ -389,24 +379,12 @@
       animation: twinkle 5.4s ease-in-out 1.6s infinite;
     }
 
-    @keyframes orbit-float {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes orbit-float-rev {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
-    }
-
     @keyframes twinkle {
       0%, 100% { opacity: 0.35; }
       50% { opacity: 1; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .orbit-spin-slow,
-      .orbit-spin-reverse,
       .star-twinkle,
       .star-twinkle-delay {
         animation: none;
@@ -1087,7 +1065,7 @@
       <div class="header-actions">
         <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English</a>
         <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">下载 ZIP</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">最新版本</a>
       </div>
 
       <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="打开导航菜单">
@@ -1105,7 +1083,7 @@
         <a href="#operations">状态查看与恢复</a>
       </div>
       <div class="mobile-drawer-actions">
-        <a class="btn btn-primary btn-sm" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">下载 ZIP</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">最新版本</a>
         <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English Docs</a>
       </div>
@@ -1149,7 +1127,7 @@
             </div>
             <div class="fact-item">
               <span class="fact-title">5 分钟本地轮询</span>
-              <span class="fact-desc">本地状态未变时跳过联网</span>
+              <span class="fact-desc">每 6 小时巡检已选插件</span>
             </div>
             <div class="fact-item">
               <span class="fact-title">退出后先备份再换</span>
@@ -1173,13 +1151,13 @@
                   <stop offset="68%" stop-color="#0c4a6e"/>
                   <stop offset="100%" stop-color="#061326"/>
                 </radialGradient>
-                <linearGradient id="ringFront" x1="62" y1="168" x2="418" y2="282" gradientUnits="userSpaceOnUse">
+                <linearGradient id="ringFront" x1="-180" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.12"/>
                   <stop offset="35%" stop-color="#5eead4" stop-opacity="0.88"/>
                   <stop offset="68%" stop-color="#38bdf8" stop-opacity="0.72"/>
                   <stop offset="100%" stop-color="#818cf8" stop-opacity="0.15"/>
                 </linearGradient>
-                <linearGradient id="ringBack" x1="62" y1="168" x2="418" y2="282" gradientUnits="userSpaceOnUse">
+                <linearGradient id="ringBack" x1="-180" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#818cf8" stop-opacity="0.15"/>
                   <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.34"/>
                   <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.14"/>
@@ -1195,10 +1173,10 @@
               </defs>
 
               <!-- Ambient Nebula -->
-              <circle cx="240" cy="225" r="205" fill="url(#nebulaGlow)"/>
+              <circle id="aurora" cx="240" cy="225" r="205" fill="url(#nebulaGlow)"/>
 
-              <!-- Starfield -->
-              <g>
+              <g id="dust"></g>
+              <g id="starlight">
                 <circle class="star-twinkle" cx="68" cy="76" r="1.8" fill="#e2e8f0"/>
                 <circle cx="114" cy="54" r="1.1" fill="#7dd3fc" opacity="0.7"/>
                 <circle class="star-twinkle-delay" cx="394" cy="72" r="2" fill="#5eead4"/>
@@ -1212,27 +1190,20 @@
                 <path class="star-twinkle-delay" d="M98 148 L99.8 153.2 L105 155 L99.8 156.8 L98 162 L96.2 156.8 L91 155 L96.2 153.2 Z" fill="#99f6e4" opacity="0.75"/>
               </g>
 
-              <!-- Outer tilted dashed orbits -->
-              <g class="orbit-spin-reverse">
-                <ellipse cx="240" cy="225" rx="188" ry="96" transform="rotate(-28 240 225)" stroke="url(#orbitOuter)" stroke-width="1.2" stroke-dasharray="5 6"/>
-                <circle cx="404" cy="140" r="5" fill="#fbbf24"/>
-                <circle cx="404" cy="140" r="11" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="1"/>
+              <g transform="translate(240 225) rotate(-28)">
+                <ellipse rx="188" ry="96" stroke="#84c2ff" stroke-opacity=".33" stroke-dasharray="5 6"/>
+                <g id="amber"><circle r="5" fill="#ffd060"/><circle r="11" stroke="#ffcf6b" opacity=".45"/></g>
               </g>
-
-              <g class="orbit-spin-slow">
-                <ellipse cx="240" cy="225" rx="156" ry="128" transform="rotate(24 240 225)" stroke="rgba(125, 211, 252, 0.28)" stroke-width="1.15" stroke-dasharray="3 5"/>
-                <circle cx="110" cy="142" r="4.5" fill="#38bdf8"/>
-                <circle cx="366" cy="312" r="4" fill="#818cf8"/>
+              <g transform="translate(240 225) rotate(24)">
+                <ellipse rx="156" ry="128" stroke="#7dd3fc" opacity=".32" stroke-dasharray="3 5"/>
+                <circle id="blue" r="4.5" fill="#38bdf8"/>
+                <circle id="violet" r="4" fill="#818cf8"/>
               </g>
-
-              <!-- Back half of equatorial planetary ring -->
-              <path d="M 74 252 A 174 52 -16 0 1 406 198" stroke="url(#ringBack)" stroke-width="10" stroke-linecap="round"/>
-              <path d="M 88 247 A 158 44 -16 0 1 392 203" stroke="rgba(226, 232, 240, 0.22)" stroke-width="1.2" stroke-dasharray="4 4"/>
-
+              <g id="farRing"></g>
               <!-- Planet Core -->
               <circle cx="240" cy="225" r="76" fill="url(#planetSphere)"/>
               <!-- Subtle atmospheric bands clipped to planet -->
-              <g clip-path="url(#planetClip)" opacity="0.28">
+              <g id="bands" clip-path="url(#planetClip)" opacity="0.28">
                 <ellipse cx="232" cy="196" rx="84" ry="16" transform="rotate(-14 232 196)" stroke="#e0f2fe" stroke-width="2"/>
                 <ellipse cx="248" cy="238" rx="88" ry="18" transform="rotate(-14 248 238)" stroke="#99f6e4" stroke-width="2.2"/>
                 <path d="M168 258 C215 244, 276 226, 324 206" stroke="#082f49" stroke-width="10" opacity="0.45"/>
@@ -1240,16 +1211,12 @@
               <!-- Rim light -->
               <circle cx="240" cy="225" r="76" stroke="rgba(153, 246, 228, 0.45)" stroke-width="1.4"/>
 
-              <!-- Front half of equatorial planetary ring -->
-              <path d="M 406 198 A 174 52 -16 0 1 74 252" stroke="url(#ringFront)" stroke-width="10" stroke-linecap="round"/>
-              <path d="M 392 203 A 158 44 -16 0 1 88 247" stroke="rgba(240, 253, 250, 0.52)" stroke-width="1.3"/>
-
-              <!-- Front orbital sync satellite (zh-CN) -->
-              <g>
-                <circle cx="152" cy="264" r="9.5" fill="#061423" stroke="#2dd4bf" stroke-width="2.2"/>
-                <circle cx="152" cy="264" r="3.6" fill="#2dd4bf"/>
+              <g id="nearRing"></g><g id="trail"></g>
+              <g id="moon">
+                <circle r="15" fill="#5eead4" opacity=".18"/>
+                <circle r="8" fill="#07172d" stroke="#9bfff0" stroke-width="2"/>
+                <circle r="4" fill="#b2ffef"/>
               </g>
-
               <!-- Architectural HUD Labels -->
               <g font-family="Cascadia Code, Consolas, monospace" font-size="11">
                 <rect x="24" y="24" width="142" height="28" rx="8" fill="rgba(6, 10, 20, 0.84)" stroke="rgba(45, 212, 191, 0.36)"/>
@@ -1295,7 +1262,7 @@
             </div>
             <h3>自动匹配反重力版本</h3>
             <p>
-              自动探测本机 <code class="inline-code">Antigravity.exe</code> 版本号，仅获取完全同标签的简体中文包；若对应版本尚未发布，每小时重试一次。客户端与配置无变化时跳过联网。
+              自动探测本机 <code class="inline-code">Antigravity.exe</code> 版本号，仅获取完全同标签的简体中文包；若对应版本尚未发布，每小时重试一次。插件每 6 小时巡检一次。
             </p>
           </article>
 
@@ -1389,7 +1356,7 @@
 
               <div class="option-group-title">
                 <span>2. 可选同步插件（已支持 8 个）</span>
-                <span id="pluginCountBadge">已选 0 / 4</span>
+                <span id="pluginCountBadge">已选 0 / 8</span>
               </div>
 
               <div class="plugin-grid" id="pluginGrid" aria-live="polite">
@@ -1469,7 +1436,7 @@
         </div>
 
         <p class="scope-note">
-          两个发布包插件（AGY Capsule、Codex Supervisor）更新时会整体替换插件目录，本地手改内容会保留在备份目录中，不自动合并；Git 插件支持指向检出目录的符号链接或目录链接。
+          非 Git 插件更新时会整体替换插件目录，本地手改内容会保留在备份目录中，不自动合并；Git 插件支持指向检出目录的符号链接或目录链接。
         </p>
       </div>
     </section>
@@ -1539,7 +1506,7 @@
         <strong>Antigravity Sync</strong> · 仅分发同步工具，汉化包与插件均源自各自上游项目维护者。
       </div>
       <div class="footer-links">
-        <a href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">下载 ZIP</a>
+        <a href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">最新版本</a>
         <a href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
         <a href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English Documentation</a>
         <a href="https://github.com/shitou2226/antigravity-sync/issues" target="_blank" rel="noopener noreferrer">报告问题</a>
@@ -1875,9 +1842,11 @@
         document.body.appendChild(textarea);
         textarea.select();
         try {
-          document.execCommand('copy');
+          if (!document.execCommand('copy')) throw Error('copy failed');
         } catch (err) {
-          // Ignore copy errors on locked environments
+          textarea.remove();
+          window.prompt('复制未成功，请手动复制下方命令',text);
+          return;
         }
         document.body.removeChild(textarea);
         onDone();
@@ -1932,5 +1901,6 @@
       syncUI();
     })();
   </script>
+  <script src="orbit.js"></script>
 </body>
 </html>

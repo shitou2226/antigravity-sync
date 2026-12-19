@@ -158,7 +158,7 @@ class SyncTests(unittest.TestCase):
 
                 def fetch(url, path=None, archive=archive):
                     if path is None:
-                        return {"tag_name": "v2.0.0"}
+                        return {"tag_name": "v2.0.0", "sha": "a" * 40}
                     path.write_bytes(archive.read_bytes())
 
                 with patch.multiple(
@@ -171,6 +171,44 @@ class SyncTests(unittest.TestCase):
                 ):
                     sync.apply(name, sync.plan(name, "2.42.0"), "2.42.0")
                 self.assertTrue((dest / runtime).exists())
+
+    def test_corrupt_state_and_source(self):
+        path = self.root / "state.json"
+        path.write_text("{")
+        self.assertEqual(sync.load_state(path), {})
+        self.assertEqual(
+            sync.source_url(
+                {"repository": {"url": "git+https://github.com/Example/Repo.git"}}
+            ),
+            "https://github.com/example/repo",
+        )
+
+    @unittest.skipUnless(sync.sys.platform == "win32", "Windows scheduler")
+    def test_watch_schedules_and_defers(self):
+        with (
+            patch.multiple(
+                sync,
+                HOME=self.root,
+                EXE=self.app,
+                ASAR=self.app,
+                version=lambda: "2.42.0",
+                running=lambda: False,
+            ),
+            patch.object(
+                sync.sys, "argv", ["sync.py", "watch", "--no-zh", "--plugins", "egm"]
+            ),
+            patch.object(sync, "plan", return_value=None) as mock_plan,
+        ):
+            self.assertEqual(sync.main(), 0)
+            state = sync.load_state(self.root / "state.json")
+            self.assertGreater(state["retry"], sync.time.time() + 21500)
+            self.assertEqual(sync.main(), 0)
+            mock_plan.assert_called_once()
+            (self.root / "state.json").write_text("{")
+            mock_plan.side_effect = sync.ClientChanged("started")
+            self.assertEqual(sync.main(), 0)
+            self.assertEqual(mock_plan.call_count, 2)
+            self.assertEqual(sync.load_state(self.root / "state.json"), {})
 
     def test_wrong_repository(self):
         dest = self.root / "egm"

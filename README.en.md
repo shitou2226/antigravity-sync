@@ -29,7 +29,7 @@ Pick one configuration. Reinstalling replaces the existing selection.
 .\setup.ps1 -Action Install -NoZh -Plugins superpowers,plc-programming
 ```
 
-Exit Antigravity normally. The task checks local file metadata every five minutes while you are signed in. First run, changed client files or changed options trigger a sync. Failures retry hourly.
+Exit Antigravity normally. The task checks local file metadata every five minutes while you are signed in. First run, changed client files or changed options trigger a sync. Selected plugins are checked every six hours. Failures retry hourly.
 
 ## Sources and trust
 
@@ -46,7 +46,7 @@ Four more native plugins are supported. [Agent Skills](https://github.com/addyos
 .\setup.ps1 -Action Install -Plugins agent-skills,scientific-agent-skills,egm,agy-fast
 ```
 
-Missing plugins are skipped. Release plugins are replaced as directories. Custom edits remain in backups and are not merged automatically. The default app location is `%LOCALAPPDATA%\Programs\antigravity`. Set the user variable `ANTIGRAVITY_DIR` for a different folder on the same volume. Plugins live in `%USERPROFILE%\.gemini\config\plugins`.
+Missing plugins are skipped. Release plugins are replaced as directories on the same volume as the backup folder. Custom edits remain in backups and are not merged automatically. The default app location is `%LOCALAPPDATA%\Programs\antigravity`. Set the user variable `ANTIGRAVITY_DIR` for a different app folder. Plugins live in `%USERPROFILE%\.gemini\config\plugins`.
 
 ## Inspect or undo
 
