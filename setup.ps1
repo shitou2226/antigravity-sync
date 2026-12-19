@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Install','Remove','Status','Preview')][string]$Action='Preview',
-    [ValidateSet('agy-capsule','codex-supervisor','superpowers','plc-programming')][string[]]$Plugins=@(),
+    [ValidateSet('agy-capsule','codex-supervisor','superpowers','plc-programming','agent-skills','scientific-agent-skills','egm','agy-fast')][string[]]$Plugins=@(),
     [switch]$NoZh
 )
 $ErrorActionPreference='Stop'

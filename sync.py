@@ -30,6 +30,20 @@ SOURCES = {
     "plc-programming": "SmailG/plc-programming",
 }
 GIT = {"superpowers", "plc-programming"}
+# Native plugin IDs can differ from repository names (notably Google's EGM).
+NATIVE = {
+    "agent-skills": "addyosmani/agent-skills",
+    "scientific-agent-skills": "K-Dense-AI/scientific-agent-skills",
+    "egm": "google/elephant-goldfish-model",
+    "agy-fast": "INK-Q/agy-fast",
+}
+SOURCES.update(NATIVE)
+
+
+def checkout(name):
+    return name in GIT or (name in NATIVE and (PLUGINS / name / ".git").exists())
+
+
 SYSTEM = Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32"
 PS = SYSTEM / "WindowsPowerShell/v1.0/powershell.exe"
 
@@ -184,7 +198,7 @@ def plan(name, ver):
     dest = PLUGINS / name
     if not dest.is_dir():
         return "not installed"
-    if name in GIT:
+    if checkout(name):
         if not (dest / ".git").exists():
             return "not a Git checkout"
         origin = git(name, "remote", "get-url", "origin").removesuffix(".git")
@@ -201,6 +215,12 @@ def plan(name, ver):
     require(dest.resolve() == dest.absolute(), "Linked release directory; skipped")
     plugin = load(dest / "plugin.json")
     require(plugin["name"] == name, "Plugin identity mismatch")
+    if name in NATIVE:
+        require(
+            plugin.get("repository", "").removesuffix(".git").lower()
+            == "https://github.com/" + SOURCES[name].lower(),
+            "Unexpected plugin source",
+        )
     j = get(base + "/releases/latest")
     if semver(j["tag_name"].removeprefix("v")) > semver(plugin["version"]):
         return j
@@ -228,10 +248,28 @@ def unpack_plugin(archive, name, tree):
         with dst.open("xb") as out:
             shutil.copyfileobj(stream, out)
 
-    if name == "agy-capsule":
+    if name == "agy-capsule" or name in NATIVE:
         with tarfile.open(archive) as arc:
-            require(sum(m.size for m in arc) < 268435456, "Archive too large")
+            require(sum(m.size for m in arc) < 536870912, "Archive too large")
             for m in arc:
+                if name in NATIVE:
+                    rel = m.name.partition("/")[2]
+                    if (
+                        m.isfile()
+                        and rel
+                        and rel.split("/")[0]
+                        not in {
+                            ".github",
+                            ".git",
+                            "tests",
+                            "test",
+                            "docs",
+                            "site",
+                            "evals",
+                        }
+                    ):
+                        put(rel, arc.extractfile(m))
+                    continue
                 parts = m.name.split("/", 2)
                 if m.isfile() and len(parts) == 3 and parts[1] == name:
                     put(parts[2], arc.extractfile(m))
@@ -278,7 +316,7 @@ def apply(name, j, ver):
             guard(ver)
             shutil.copy2(ASAR, backup / "app.asar")
             archive.replace(ASAR)
-        elif name in GIT:
+        elif checkout(name):
             git(
                 name,
                 "fetch",
@@ -293,7 +331,7 @@ def apply(name, j, ver):
             git(name, "merge", "--ff-only", j["sha"])
         else:
             tag = j["tag_name"]
-            if name == "agy-capsule":
+            if name == "agy-capsule" or name in NATIVE:
                 get(
                     "https://codeload.github.com/"
                     + SOURCES[name]
@@ -315,6 +353,16 @@ def apply(name, j, ver):
                 plugin["name"] == name and plugin["version"] == tag.removeprefix("v"),
                 "Plugin validation failed",
             )
+            if name in NATIVE:
+                require(
+                    plugin.get("repository", "").removesuffix(".git").lower()
+                    == "https://github.com/" + SOURCES[name].lower(),
+                    "Unexpected archive source",
+                )
+                entry = tree / (
+                    "dist/mcp-server.mjs" if name == "agy-fast" else "skills"
+                )
+                require(entry.exists(), "Missing plugin runtime")
             guard(ver)
             swap(tree, PLUGINS / name, backup / name)
     return backup

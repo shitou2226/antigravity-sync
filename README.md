@@ -51,8 +51,20 @@ python .\sync.py check --plugins agy-capsule codex-supervisor superpowers plc-pr
 | [Codex Supervisor](https://github.com/cxgit12138/codex-supervisor) | 最新稳定版 ZIP | GitHub SHA-256、插件名称与版本 |
 | [Superpowers](https://github.com/obra/superpowers) | 上游默认分支 | HTTPS 来源、干净工作区、仅快进 |
 | [PLC Programming](https://github.com/SmailG/plc-programming) | 上游默认分支 | 同上 |
+| [Agent Skills](https://github.com/addyosmani/agent-skills) | 工程开发与代码审查 | 原生插件，支持发布标签与 Git |
+| [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 科研与数据分析 | 原生插件，支持发布标签与 Git |
+| [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) | Google 文档起草与交叉审阅 | 原生插件 ID 为 `egm`，支持发布标签与 Git |
+| [AGY Fast](https://github.com/INK-Q/agy-fast) | 批量搜索、编辑、代码定位 | 额外检查预构建的 MCP 入口，需要 Node.js 20+ |
 
-插件必须已安装在 `%USERPROFILE%\.gemini\config\plugins`。两个发布包插件会整体替换目录，手改内容保留在备份里，不自动合并。Git 插件支持指向检出目录的链接。工具不负责安装或升级反重力本体。
+**启用上述四个原生插件的自动更新**　下面的命令也会保留中文同步。需要同时维护其他插件时，将它们一起写入列表。
+
+```powershell
+.\setup.ps1 -Action Install -Plugins agent-skills,scientific-agent-skills,egm,agy-fast
+```
+
+这四个插件按安装形式选择更新方式。Git 检出只允许快进，普通目录使用上游稳定版标签，校验仓库、名称、版本与入口。标签归档无独立签名。工具不运行第三方安装脚本，不安装额外依赖。插件自身的钩子和工具可能在客户端启用后运行。
+
+插件必须已安装在 `%USERPROFILE%\.gemini\config\plugins`。非 Git 插件会整体替换目录，手改内容保留在备份里，不自动合并。Git 插件支持指向检出目录的链接。工具不负责安装或升级反重力本体。
 
 ## 查看状态
 

@@ -1,5 +1,7 @@
+import io
 import json
 import struct
+import tarfile
 import tempfile
 import unittest
 import zipfile
@@ -127,6 +129,58 @@ class SyncTests(unittest.TestCase):
             backup = sync.apply("codex-supervisor", meta, "2.42.0")
         self.assertTrue((backup / target.name / "old").exists())
         self.assertEqual(sync.load(target / "plugin.json")["version"], "1.2.0")
+
+    def test_native_release_layouts(self):
+        for name, repo in sync.NATIVE.items():
+            with self.subTest(name=name):
+                archive = self.root / (name + ".tgz")
+                meta = {
+                    "name": name,
+                    "version": "2.0.0",
+                    "repository": "https://github.com/" + repo,
+                }
+                runtime = (
+                    "dist/mcp-server.mjs"
+                    if name == "agy-fast"
+                    else "skills/example/SKILL.md"
+                )
+                with tarfile.open(archive, "w:gz") as tar:
+                    for path, content in [
+                        ("plugin.json", json.dumps(meta).encode()),
+                        (runtime, b"fixture"),
+                    ]:
+                        info = tarfile.TarInfo(repo.split("/")[-1] + "-2.0.0/" + path)
+                        info.size = len(content)
+                        tar.addfile(info, io.BytesIO(content))
+                dest = self.root / name
+                dest.mkdir()
+                sync.save(dest / "plugin.json", dict(meta, version="1.0.0"))
+
+                def fetch(url, path=None, archive=archive):
+                    if path is None:
+                        return {"tag_name": "v2.0.0"}
+                    path.write_bytes(archive.read_bytes())
+
+                with patch.multiple(
+                    sync,
+                    HOME=self.root,
+                    PLUGINS=self.root,
+                    get=fetch,
+                    version=lambda: "2.42.0",
+                    running=lambda: False,
+                ):
+                    sync.apply(name, sync.plan(name, "2.42.0"), "2.42.0")
+                self.assertTrue((dest / runtime).exists())
+
+    def test_wrong_repository(self):
+        dest = self.root / "egm"
+        dest.mkdir()
+        sync.save(dest / "plugin.json", {"name": "egm", "repository": "example.org"})
+        with (
+            patch.object(sync, "PLUGINS", self.root),
+            self.assertRaisesRegex(ValueError, "source"),
+        ):
+            sync.plan("egm", "2.42.0")
 
     def test_missing_plugin_is_not_installed(self):
         with patch.object(sync, "PLUGINS", self.root):

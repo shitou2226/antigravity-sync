@@ -40,6 +40,12 @@ This independent project is unaffiliated with Google. Review upstream sources be
 - [Codex Supervisor](https://github.com/cxgit12138/codex-supervisor) uses a GitHub release ZIP with a digest check.
 - [Superpowers](https://github.com/obra/superpowers) and [PLC Programming](https://github.com/SmailG/plc-programming) require clean Git checkouts with canonical HTTPS origins. Updates are fast-forward only.
 
+Four more native plugins are supported. [Agent Skills](https://github.com/addyosmani/agent-skills), [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills), [EGM](https://github.com/google/elephant-goldfish-model) and [AGY Fast](https://github.com/INK-Q/agy-fast) use fast-forward updates for Git checkouts or stable tag archives for ordinary directories. Tag archives are checked for repository identity, version and runtime layout, without independent signatures. AGY Fast requires Node.js 20+. The updater does not run upstream installers.
+
+```powershell
+.\setup.ps1 -Action Install -Plugins agent-skills,scientific-agent-skills,egm,agy-fast
+```
+
 Missing plugins are skipped. Release plugins are replaced as directories. Custom edits remain in backups and are not merged automatically. The default app location is `%LOCALAPPDATA%\Programs\antigravity`. Set the user variable `ANTIGRAVITY_DIR` for a different folder on the same volume. Plugins live in `%USERPROFILE%\.gemini\config\plugins`.
 
 ## Inspect or undo

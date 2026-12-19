@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Antigravity Sync · Windows 反重力汉化与插件自动同步</title>
+  <meta name="description" content="识别本机 Google Antigravity 版本，自动匹配同版本简体中文资源，并按需同步已安装的社区插件。Windows 10/11 社区工具。">
+  <style>
+    :root {
+      --bg-void: #050811;
+      --bg-deep: #090f1e;
+      --bg-panel: rgba(13, 21, 39, 0.78);
+      --bg-panel-solid: #0d1527;
+      --bg-card: rgba(17, 27, 48, 0.68);
+      --bg-code: #060a14;
+      --border-subtle: rgba(148, 179, 224, 0.14);
+      --border-active: rgba(45, 212, 191, 0.45);
+      --text-primary: #eef4ff;
+      --text-secondary: #a5b4cf;
+      --text-muted: #7082a3;
+      --accent-teal: #2dd4bf;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #137969;
+      --accent-amber: #fbbf24;
+      --accent-indigo: #818cf8;
+      --danger: #fb7185;
+      --shadow-glow: 0 24px 60px -18px rgba(0, 0, 0, 0.75), 0 0 40px -16px rgba(45, 212, 191, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      --container-max: 1140px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 540px at 82% 6%, rgba(56, 189, 248, 0.11), transparent 65%),
+        radial-gradient(760px 500px at 14% 18%, rgba(45, 212, 191, 0.09), transparent 62%),
+        radial-gradient(880px 620px at 50% 85%, rgba(99, 102, 241, 0.07), transparent 68%),
+        linear-gradient(180deg, #050811 0%, #070c18 48%, #050811 100%);
+      overflow-x: hidden;
+    }
+
+    /* Subtle star-grid ambient backdrop */
+    .cosmos-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.5;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(238, 244, 255, 0.45) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 28% 72%, rgba(45, 212, 191, 0.4) 50%, transparent 100%),
+        radial-gradient(1px 1px at 44% 34%, rgba(238, 244, 255, 0.35) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 67% 22%, rgba(56, 189, 248, 0.4) 50%, transparent 100%),
+        radial-gradient(1px 1px at 81% 63%, rgba(238, 244, 255, 0.32) 50%, transparent 100%),
+        radial-gradient(1px 1px at 91% 14%, rgba(251, 191, 36, 0.35) 50%, transparent 100%),
+        radial-gradient(1px 1px at 19% 90%, rgba(238, 244, 255, 0.28) 50%, transparent 100%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 8, 17, 0.78);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent-teal);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      background: rgba(45, 212, 191, 0.08);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a {
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible,
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent-teal);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #14b8a6 0%, #0284c7 100%);
+      color: #031117;
+      box-shadow: 0 8px 24px -8px rgba(45, 212, 191, 0.55);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -8px rgba(45, 212, 191, 0.72);
+    }
+
+    .btn-ghost {
+      background: rgba(17, 27, 48, 0.72);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(148, 179, 224, 0.36);
+      background: rgba(24, 37, 66, 0.85);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: rgba(17, 27, 48, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border-subtle);
+      padding: 14px 24px 18px;
+      background: rgba(7, 11, 22, 0.96);
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer-links {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mobile-drawer-links a {
+      padding: 8px 4px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(148, 179, 224, 0.08);
+    }
+
+    .mobile-drawer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 58px 0 42px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.09);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      box-shadow: 0 0 10px var(--accent-teal);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2rem, 4.1vw, 3.05rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #eef4ff 0%, #5eead4 52%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: 1.04rem;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .fact-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(13, 21, 39, 0.55);
+      border: 1px solid rgba(148, 179, 224, 0.1);
+    }
+
+    .fact-title {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .fact-desc {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Orbital SVG Showcase */
+    .orbital-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .orbital-card {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      aspect-ratio: 1 / 0.96;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 45%, rgba(20, 35, 66, 0.78) 0%, rgba(8, 13, 26, 0.92) 78%);
+      border: 1px solid rgba(148, 179, 224, 0.18);
+      box-shadow: var(--shadow-glow);
+      overflow: hidden;
+    }
+
+    .orbital-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .orbit-spin-slow {
+      transform-origin: 240px 225px;
+      animation: orbit-float 22s linear infinite;
+    }
+
+    .orbit-spin-reverse {
+      transform-origin: 240px 225px;
+      animation: orbit-float-rev 30s linear infinite;
+    }
+
+    .star-twinkle {
+      animation: twinkle 4.2s ease-in-out infinite;
+    }
+
+    .star-twinkle-delay {
+      animation: twinkle 5.4s ease-in-out 1.6s infinite;
+    }
+
+    @keyframes orbit-float {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbit-float-rev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-spin-slow,
+      .orbit-spin-reverse,
+      .star-twinkle,
+      .star-twinkle-delay {
+        animation: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    /* Sections */
+    section {
+      padding: 46px 0;
+    }
+
+    .section-head {
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-teal);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 58ch;
+    }
+
+    /* Feature Cards */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 14px 36px -22px rgba(0, 0, 0, 0.7);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      line-height: 1.4;
+    }
+
+    .panel p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.83em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      word-break: break-word;
+    }
+
+    /* Workflow Steps */
+    .steps-bar {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step-chip {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 18, 34, 0.75);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .step-num {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .step-chip strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .step-chip span {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    /* Interactive Generator */
+    .generator-shell {
+      background: linear-gradient(160deg, rgba(13, 21, 39, 0.92) 0%, rgba(8, 13, 25, 0.95) 100%);
+      border: 1px solid rgba(45, 212, 191, 0.24);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .generator-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .option-group-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .option-group-title span {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .text-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-teal);
+    }
+
+    .zh-toggle-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(17, 29, 51, 0.82);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .zh-toggle-card.is-selected {
+      border-color: var(--border-active);
+      background: rgba(19, 121, 105, 0.14);
+    }
+
+    .plugin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .plugin-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(14, 23, 42, 0.78);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .plugin-card:hover {
+      border-color: rgba(148, 179, 224, 0.34);
+    }
+
+    .plugin-card.is-selected {
+      border-color: var(--border-active);
+      background: rgba(19, 121, 105, 0.14);
+    }
+
+    .check-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      border-radius: 5px;
+      border: 1.5px solid rgba(148, 179, 224, 0.45);
+      background: rgba(6, 10, 20, 0.9);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-input:checked {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+    }
+
+    .check-input:checked::after {
+      content: "";
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid #041317;
+      border-bottom: 2px solid #041317;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .option-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .option-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+    }
+
+    .option-tag {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.11);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .option-tag-default {
+      background: rgba(45, 212, 191, 0.13);
+      color: var(--accent-teal);
+      border-color: rgba(45, 212, 191, 0.28);
+    }
+
+    .option-meta {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .guard-alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      display: none;
+    }
+
+    .guard-alert.visible {
+      display: block;
+    }
+
+    /* Command Terminal Output */
+    .terminal-box {
+      border-radius: var(--radius-md);
+      background: var(--bg-code);
+      border: 1px solid rgba(148, 179, 224, 0.2);
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(148, 179, 224, 0.12);
+      flex-wrap: wrap;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(5, 8, 17, 0.7);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--accent-teal);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--accent-teal);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(45, 212, 191, 0.22);
+    }
+
+    .copy-btn.copied {
+      background: var(--accent-teal);
+      color: #031519;
+    }
+
+    .terminal-code-wrap {
+      padding: 18px 16px;
+      overflow-x: auto;
+    }
+
+    .terminal-prompt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .prompt-prefix {
+      color: var(--accent-teal);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .command-summary {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(14, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .command-summary strong {
+      color: var(--text-primary);
+    }
+
+    .tip-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 5px;
+    }
+
+    /* Table */
+    .table-wrap {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 15px 18px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 179, 224, 0.1);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(7, 11, 22, 0.55);
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .component-link {
+      color: var(--accent-cyan);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .component-link:hover {
+      text-decoration: underline;
+    }
+
+    .scope-note {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* Operations & Recovery */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .mini-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-code);
+      border: 1px solid rgba(148, 179, 224, 0.18);
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+
+    .sample-output {
+      margin: 12px 0 16px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: var(--bg-code);
+      border: 1px solid rgba(148, 179, 224, 0.14);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+
+    .sample-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+      font-family: var(--font-sans);
+    }
+
+    .status-list {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.85rem;
+    }
+
+    .status-list li {
+      display: grid;
+      grid-template-columns: minmax(140px, auto) 1fr;
+      gap: 10px;
+      align-items: baseline;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed rgba(148, 179, 224, 0.12);
+    }
+
+    .status-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .path-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    .notice-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 26px;
+      padding: 30px 0 42px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-teal);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .generator-layout,
+      .ops-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .orbital-card {
+        max-width: 420px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-links,
+      .header-actions {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .hero {
+        padding-top: 34px;
+      }
+
+      .hero-facts,
+      .plugin-grid,
+      .steps-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .generator-shell,
+      .panel {
+        padding: 18px;
+      }
+
+      .status-list li {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cosmos-backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Antigravity Sync 首页">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoPlanet" x1="8" y1="8" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5eead4"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="18" cy="18" rx="15" ry="6.5" transform="rotate(-24 18 18)" stroke="rgba(94, 234, 212, 0.55)" stroke-width="1.4"/>
+          <circle cx="18" cy="18" r="7.5" fill="url(#logoPlanet)"/>
+          <circle cx="29.5" cy="12" r="2.2" fill="#fbbf24"/>
+        </svg>
+        <span>Antigravity Sync</span>
+        <span class="brand-sub">Windows</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#features">核心特性</a>
+        <a href="#generator">安装命令</a>
+        <a href="#scope">支持范围</a>
+        <a href="#operations">状态与恢复</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">最新 Release</a>
+      </div>
+
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="打开导航菜单">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="#features">核心特性</a>
+        <a href="#generator">交互式安装命令</a>
+        <a href="#scope">支持范围</a>
+        <a href="#operations">状态查看与恢复</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a class="btn btn-primary btn-sm" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">最新 Release</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English Docs</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Windows 10 / 11 · Python 3.11+ · 独立社区工具</span>
+          </div>
+          <h1>
+            Google Antigravity 更新后又变回英文？<br>
+            <span class="gradient-text">自动匹配版本，静默同步汉化与插件</span>
+          </h1>
+          <p class="hero-lead">
+            识别本机反重力客户端版本号，精准拉取同版本简体中文资源，并按需维护已安装的插件。在你正常退出 Antigravity 后先备份旧文件再替换安装；上游尚未发布对应版本时，每小时自动重试一次。
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/>
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+              </svg>
+              下载最新版本
+            </a>
+            <a class="btn btn-ghost" href="#generator">生成安装命令</a>
+            <a class="btn btn-ghost" href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+            <a class="btn btn-ghost" href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English</a>
+          </div>
+
+          <div class="hero-facts">
+            <div class="fact-item">
+              <span class="fact-title">同版本精确匹配</span>
+              <span class="fact-desc">只同步与本机客户端完全一致标签的简体中文包</span>
+            </div>
+            <div class="fact-item">
+              <span class="fact-title">5 分钟本地轮询</span>
+              <span class="fact-desc">无文件或配置变化时跳过联网，低开销守护</span>
+            </div>
+            <div class="fact-item">
+              <span class="fact-title">退出后先备份再换</span>
+              <span class="fact-desc">校验 SHA-256 与 ASAR 入口，旧文件完整留存</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="orbital-stage">
+          <div class="orbital-card" role="img" aria-label="Antigravity Sync 原创星轨行星示意图：中心行星代表本机 Antigravity 客户端，外围星轨与卫星节点分别代表同版本简体中文汉化与社区插件自动同步">
+            <svg class="orbital-svg" viewBox="0 0 480 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="nebulaGlow" cx="50%" cy="48%" r="50%">
+                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.22"/>
+                  <stop offset="48%" stop-color="#38bdf8" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="planetSphere" cx="34%" cy="30%" r="72%">
+                  <stop offset="0%" stop-color="#99f6e4"/>
+                  <stop offset="28%" stop-color="#2dd4bf"/>
+                  <stop offset="68%" stop-color="#0c4a6e"/>
+                  <stop offset="100%" stop-color="#061326"/>
+                </radialGradient>
+                <linearGradient id="ringFront" x1="62" y1="168" x2="418" y2="282" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.12"/>
+                  <stop offset="35%" stop-color="#5eead4" stop-opacity="0.88"/>
+                  <stop offset="68%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#818cf8" stop-opacity="0.15"/>
+                </linearGradient>
+                <linearGradient id="ringBack" x1="62" y1="168" x2="418" y2="282" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#818cf8" stop-opacity="0.15"/>
+                  <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.14"/>
+                </linearGradient>
+                <linearGradient id="orbitOuter" x1="46" y1="80" x2="434" y2="380" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                  <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.4"/>
+                </linearGradient>
+                <clipPath id="planetClip">
+                  <circle cx="240" cy="225" r="76"/>
+                </clipPath>
+              </defs>
+
+              <!-- Ambient Nebula -->
+              <circle cx="240" cy="225" r="205" fill="url(#nebulaGlow)"/>
+
+              <!-- Starfield -->
+              <g>
+                <circle class="star-twinkle" cx="68" cy="76" r="1.8" fill="#e2e8f0"/>
+                <circle cx="114" cy="54" r="1.1" fill="#7dd3fc" opacity="0.7"/>
+                <circle class="star-twinkle-delay" cx="394" cy="72" r="2" fill="#5eead4"/>
+                <circle cx="426" cy="136" r="1.2" fill="#e2e8f0" opacity="0.65"/>
+                <circle class="star-twinkle" cx="54" cy="330" r="1.4" fill="#fbbf24"/>
+                <circle cx="96" cy="392" r="1.1" fill="#cbd5e1" opacity="0.6"/>
+                <circle class="star-twinkle-delay" cx="412" cy="348" r="1.7" fill="#7dd3fc"/>
+                <circle cx="354" cy="404" r="1.2" fill="#5eead4" opacity="0.7"/>
+                <!-- 4-point star sparkles -->
+                <path class="star-twinkle" d="M366 98 L368.4 104.6 L375 107 L368.4 109.4 L366 116 L363.6 109.4 L357 107 L363.6 104.6 Z" fill="#fef3c7" opacity="0.85"/>
+                <path class="star-twinkle-delay" d="M98 148 L99.8 153.2 L105 155 L99.8 156.8 L98 162 L96.2 156.8 L91 155 L96.2 153.2 Z" fill="#99f6e4" opacity="0.75"/>
+              </g>
+
+              <!-- Outer tilted dashed orbits -->
+              <g class="orbit-spin-reverse">
+                <ellipse cx="240" cy="225" rx="188" ry="96" transform="rotate(-28 240 225)" stroke="url(#orbitOuter)" stroke-width="1.2" stroke-dasharray="5 6"/>
+                <circle cx="404" cy="140" r="5" fill="#fbbf24"/>
+                <circle cx="404" cy="140" r="11" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="1"/>
+              </g>
+
+              <g class="orbit-spin-slow">
+                <ellipse cx="240" cy="225" rx="156" ry="128" transform="rotate(24 240 225)" stroke="rgba(125, 211, 252, 0.28)" stroke-width="1.15" stroke-dasharray="3 5"/>
+                <circle cx="110" cy="142" r="4.5" fill="#38bdf8"/>
+                <circle cx="366" cy="312" r="4" fill="#818cf8"/>
+              </g>
+
+              <!-- Back half of equatorial planetary ring -->
+              <path d="M 74 252 A 174 52 -16 0 1 406 198" stroke="url(#ringBack)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 88 247 A 158 44 -16 0 1 392 203" stroke="rgba(226, 232, 240, 0.22)" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+              <!-- Planet Core -->
+              <circle cx="240" cy="225" r="76" fill="url(#planetSphere)"/>
+              <!-- Subtle atmospheric bands clipped to planet -->
+              <g clip-path="url(#planetClip)" opacity="0.28">
+                <ellipse cx="232" cy="196" rx="84" ry="16" transform="rotate(-14 232 196)" stroke="#e0f2fe" stroke-width="2"/>
+                <ellipse cx="248" cy="238" rx="88" ry="18" transform="rotate(-14 248 238)" stroke="#99f6e4" stroke-width="2.2"/>
+                <path d="M168 258 C215 244, 276 226, 324 206" stroke="#082f49" stroke-width="10" opacity="0.45"/>
+              </g>
+              <!-- Rim light -->
+              <circle cx="240" cy="225" r="76" stroke="rgba(153, 246, 228, 0.45)" stroke-width="1.4"/>
+
+              <!-- Front half of equatorial planetary ring -->
+              <path d="M 406 198 A 174 52 -16 0 1 74 252" stroke="url(#ringFront)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 392 203 A 158 44 -16 0 1 88 247" stroke="rgba(240, 253, 250, 0.52)" stroke-width="1.3"/>
+
+              <!-- Front orbital sync satellite (zh-CN) -->
+              <g>
+                <circle cx="152" cy="264" r="9.5" fill="#061423" stroke="#2dd4bf" stroke-width="2.2"/>
+                <circle cx="152" cy="264" r="3.6" fill="#2dd4bf"/>
+              </g>
+
+              <!-- Architectural HUD Labels -->
+              <g font-family="Cascadia Code, Consolas, monospace" font-size="11">
+                <rect x="24" y="24" width="142" height="28" rx="8" fill="rgba(6, 10, 20, 0.84)" stroke="rgba(45, 212, 191, 0.36)"/>
+                <circle cx="38" cy="38" r="3.5" fill="#2dd4bf"/>
+                <text x="48" y="42" fill="#d1fae5">zh · 版本标签同步</text>
+
+                <rect x="308" y="24" width="148" height="28" rx="8" fill="rgba(6, 10, 20, 0.84)" stroke="rgba(56, 189, 248, 0.32)"/>
+                <circle cx="322" cy="38" r="3.5" fill="#38bdf8"/>
+                <text x="332" y="42" fill="#e0f2fe">watch · 每 5 分钟</text>
+
+                <rect x="24" y="406" width="166" height="28" rx="8" fill="rgba(6, 10, 20, 0.84)" stroke="rgba(148, 179, 224, 0.28)"/>
+                <text x="36" y="424" fill="#cbd5e1">backup -&gt; app.asar</text>
+
+                <rect x="292" y="406" width="164" height="28" rx="8" fill="rgba(6, 10, 20, 0.84)" stroke="rgba(251, 191, 36, 0.32)"/>
+                <circle cx="306" cy="420" r="3.5" fill="#fbbf24"/>
+                <text x="316" y="424" fill="#fef3c7">4 插件按需协同</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features & Lifecycle -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Core Architecture</div>
+            <h2>专为 Windows 反重力客户端打磨的同步机制</h2>
+          </div>
+          <p class="section-note">不改写代理、命令审批或调试端口，不接管反重力本体安装，专注把汉化与插件维护做稳。</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="panel">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+                <path d="M3.5 9h3M17.5 9h3"/>
+              </svg>
+            </div>
+            <h3>自动匹配反重力版本</h3>
+            <p>
+              自动探测本机 <code class="inline-code">Antigravity.exe</code> 版本号，仅获取完全同标签的简体中文包；若对应版本尚未发布，每小时重试一次。客户端与配置无变化时跳过联网。
+            </p>
+          </article>
+
+          <article class="panel">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <h3>简体中文校验与安全备份</h3>
+            <p>
+              汉化包来自社区项目，安装前严格校验 GitHub SHA-256、ASAR 内部版本与入口；等待反重力完全退出后，先备份旧 <code class="inline-code">resources/app.asar</code> 再替换。
+            </p>
+          </article>
+
+          <article class="panel">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/>
+                <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)"/>
+              </svg>
+            </div>
+            <h3>已装插件按需协同更新</h3>
+            <p>
+              支持发布包与 Git 仓库两类插件，仅维护已安装在 <code class="inline-code">%USERPROFILE%\.gemini\config\plugins</code> 中的选中插件，未安装自动跳过，备份与 Git 提交号均可回溯。
+            </p>
+          </article>
+        </div>
+
+        <div class="steps-bar" aria-label="运行流程">
+          <div class="step-chip">
+            <span class="step-num">01 / PREPARE</span>
+            <strong>准备运行环境</strong>
+            <span>需要 Windows 10/11、Python 3.11+（含 pythonw.exe）、PowerShell 与 curl；Git 插件还需 Git for Windows。</span>
+          </div>
+          <div class="step-chip">
+            <span class="step-num">02 / PREVIEW</span>
+            <strong>先预览再安装</strong>
+            <span>下载 Latest Release ZIP 解压后，先执行预览检查查询版本，不改动反重力也不注册计划任务。</span>
+          </div>
+          <div class="step-chip">
+            <span class="step-num">03 / INSTALL</span>
+            <strong>勾选配置命令</strong>
+            <span>运行 <code class="inline-code">setup.ps1 -Action Install</code> 注册用户级任务；后续再次运行可覆盖选择。</span>
+          </div>
+          <div class="step-chip">
+            <span class="step-num">04 / WATCH</span>
+            <strong>退出客户端生效</strong>
+            <span>登录期间每 5 分钟检查一次，确认客户端已退出托盘后自动完成备份与替换。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Command Generator -->
+    <section id="generator">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Interactive Command Builder</div>
+            <h2>交互式安装命令勾选器</h2>
+          </div>
+          <p class="section-note">默认仅启用简体中文汉化。按需勾选你已在本地安装的插件，实时生成 PowerShell 安装或预览命令。</p>
+        </div>
+
+        <div class="generator-shell">
+          <div class="generator-layout">
+            <div>
+              <div class="option-group-title">
+                <span>1. 选择要同步的内容</span>
+                <div class="quick-actions">
+                  <button type="button" class="text-btn" id="btnDefaultOnly">恢复默认（仅汉化）</button>
+                  <button type="button" class="text-btn" id="btnSelectAllPlugins">全选 8 个插件</button>
+                </div>
+              </div>
+
+              <label class="zh-toggle-card is-selected" id="zhCard">
+                <input type="checkbox" class="check-input" id="zhCheckbox" checked>
+                <div class="option-body">
+                  <div class="option-top">
+                    <span class="option-name">简体中文汉化（resources/app.asar）</span>
+                    <span class="option-tag option-tag-default">默认开启</span>
+                  </div>
+                  <div class="option-meta">
+                    自动匹配与本机客户端完全相同的发布标签，校验 GitHub SHA-256、ASAR 内部版本与入口；取消勾选将附带 <code class="inline-code">-NoZh</code> 保留原版界面。
+                  </div>
+                </div>
+              </label>
+
+              <div class="option-group-title">
+                <span>2. 可选同步插件（已支持 8 个）</span>
+                <span id="pluginCountBadge">已选 0 / 4</span>
+              </div>
+
+              <div class="plugin-grid" id="pluginGrid" aria-live="polite">
+                <!-- Populated declaratively from PLUGIN_REGISTRY -->
+              </div>
+
+              <div class="guard-alert" id="guardAlert" role="status">
+                根据 <code class="inline-code">setup.ps1</code> 规则：若取消「简体中文汉化」，必须至少选择一个插件；已保留当前有效选择。
+              </div>
+            </div>
+
+            <div>
+              <div class="option-group-title">
+                <span>3. 生成并复制命令</span>
+                <span>在解压目录 PowerShell 中执行</span>
+              </div>
+
+              <div class="terminal-box">
+                <div class="terminal-bar">
+                  <div class="mode-tabs" role="tablist" aria-label="命令模式">
+                    <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="install">安装任务 (Install)</button>
+                    <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="preview">预览检查 (Preview)</button>
+                  </div>
+                  <button type="button" class="copy-btn" id="copyCommandBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span id="copyBtnText">复制命令</span>
+                  </button>
+                </div>
+                <div class="terminal-code-wrap">
+                  <pre class="terminal-prompt"><span class="prompt-prefix">PS&gt;</span><code id="generatedCommand">.\setup.ps1 -Action Install</code></pre>
+                </div>
+              </div>
+
+              <div class="command-summary" id="commandSummary">
+                <strong>当前配置：</strong>仅同步简体中文资源，不更新插件；注册计划任务 <code class="inline-code">AntigravitySync-Windows</code>，登录期间每 5 分钟检查一次。
+              </div>
+
+              <ul class="tip-list">
+                <li>若 Windows 提示下载的脚本被锁定，请先审阅脚本内容，确认来源后在文件属性中勾选「解除锁定」。</li>
+                <li>插件必须已存在于 <code class="inline-code">%USERPROFILE%\.gemini\config\plugins</code>，未安装的插件会被自动跳过。</li>
+                <li>再次运行安装命令即可覆盖之前的选择，无需先卸载。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Scope Table -->
+    <section id="scope">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Supported Components</div>
+            <h2>支持范围与安装前校验</h2>
+          </div>
+          <p class="section-note">此工具仅分发同步脚本，所有汉化资源与插件均直接从各自上游公开仓库获取并按规则校验。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>组件</th>
+                <th>更新依据</th>
+                <th>安装前检查</th>
+                <th>替换与兼容性说明</th>
+              </tr>
+            </thead>
+            <tbody id="scopeTableBody">
+              <!-- Populated from ZH_COMPONENT + PLUGIN_REGISTRY -->
+            </tbody>
+          </table>
+        </div>
+
+        <p class="scope-note">
+          两个发布包插件（AGY Capsule、Codex Supervisor）更新时会整体替换插件目录，本地手改内容会保留在备份目录中，不自动合并；Git 插件支持指向检出目录的符号链接或目录链接。
+        </p>
+      </div>
+    </section>
+
+    <!-- Status, Paths & Recovery -->
+    <section id="operations">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Status &amp; Recovery</div>
+            <h2>状态查看、目录约定与恢复卸载</h2>
+          </div>
+          <p class="section-note">透明的本地日志与完整的备份目录，随时掌握运行状态并可一键撤销计划任务。</p>
+        </div>
+
+        <div class="ops-grid">
+          <div class="panel">
+            <h3>查看任务状态与日志</h3>
+            <p>运行状态命令可查看计划任务详情以及最近 12 行同步日志：</p>
+
+            <div class="mini-cmd">
+              <span>.\setup.ps1 -Action Status</span>
+              <button type="button" class="text-btn copy-inline" data-copy=".\setup.ps1 -Action Status">复制</button>
+            </div>
+
+            <div class="sample-output">
+              <span class="sample-label">README 示例输出（一次版本检查，时间戳已省略）：</span>Antigravity 2.42.0 | check<br>zh | current<br>agy-capsule | current<br>codex-supervisor | current<br>superpowers | current<br>plc-programming | current
+            </div>
+
+            <ul class="status-list">
+              <li><code class="inline-code">current</code><span>当前版本已匹配，无需更新</span></li>
+              <li><code class="inline-code">available</code><span>预览检查发现可用更新</span></li>
+              <li><code class="inline-code">Waiting for Antigravity to exit</code><span>客户端仍在运行，关闭托盘进程后等待下一轮</span></li>
+              <li><code class="inline-code">not installed</code><span>跳过本地未安装的插件</span></li>
+              <li><code class="inline-code">curl.exe exited 22</code><span>检查 GitHub 是否已有同版本发布，或是否触发速率限制</span></li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>目录位置、恢复与卸载</h3>
+            <p>如需停用自动同步，执行移除命令即可；已安装的汉化、插件和备份文件都会保留：</p>
+
+            <div class="mini-cmd">
+              <span>.\setup.ps1 -Action Remove</span>
+              <button type="button" class="text-btn copy-inline" data-copy=".\setup.ps1 -Action Remove">复制</button>
+            </div>
+
+            <ul class="path-list">
+              <li><strong>日志与备份目录：</strong><code class="inline-code">%LOCALAPPDATA%\AntigravitySync</code>（备份位于 <code class="inline-code">backups</code> 子目录，需与客户端位于同一磁盘）。</li>
+              <li><strong>客户端默认位置：</strong><code class="inline-code">%LOCALAPPDATA%\Programs\antigravity</code>；自定义路径可设置用户环境变量 <code class="inline-code">ANTIGRAVITY_DIR</code> 指向含 <code class="inline-code">Antigravity.exe</code> 的文件夹（重新登录后生效）。</li>
+              <li><strong>恢复汉化与插件：</strong>退出反重力后，将对应版本备份中的 <code class="inline-code">app.asar</code> 复制回客户端 <code class="inline-code">resources</code>；发布包插件可重命名现目录后拷回备份；Git 插件记录了更新前提交号，可检查差异后回退。</li>
+              <li><strong>离线测试：</strong>仓库根目录运行 <code class="inline-code">python -m unittest -v</code> 即可完成离线单元测试。</li>
+            </ul>
+
+            <div class="notice-box">
+              <strong>社区免责声明：</strong>独立社区工具，与 Google 无隶属关系。汉化会替换客户端的 <code class="inline-code">resources/app.asar</code>，启用前请确认信任上表所列上游来源。提交 Issue 时请附上客户端版本、插件名和脱敏报错，切勿附带登录信息或完整配置。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Antigravity Sync</strong> · 仅分发同步工具，汉化包与插件均源自各自上游项目维护者。
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">最新 Release</a>
+        <a href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        <a href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English Documentation</a>
+        <a href="https://github.com/shitou2226/antigravity-sync/issues" target="_blank" rel="noopener noreferrer">报告问题</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Extensible component registry.
+       * To add a new supported plugin in future releases:
+       * 1. Ensure its slug matches setup.ps1 [ValidateSet(...)] and sync.py.
+       * 2. Append an entry to PLUGIN_REGISTRY below — both the interactive
+       *    command builder and the supported scope table render from this list.
+       */
+      var ZH_COMPONENT = {
+        id: 'zh',
+        name: '简体中文',
+        repoUrl: 'https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization',
+        updateBasis: '与客户端版本完全相同的发布标签',
+        preflightCheck: 'GitHub SHA-256、ASAR 内部版本及入口',
+        compatNote: '退出客户端后备份并替换 resources/app.asar'
+      };
+
+      var PLUGIN_REGISTRY = [
+        {
+          id: 'agy-capsule',
+          name: 'AGY Capsule',
+          repoUrl: 'https://github.com/Lumidarin/agy-capsule',
+          kindLabel: '稳定版源码标签',
+          updateBasis: '最新稳定版源码标签',
+          preflightCheck: '插件名称与版本，源码包无独立签名校验',
+          compatNote: '整体替换目录，手改内容保留在备份中'
+        },
+        {
+          id: 'codex-supervisor',
+          name: 'Codex Supervisor',
+          repoUrl: 'https://github.com/cxgit12138/codex-supervisor',
+          kindLabel: '稳定版 ZIP · SHA-256',
+          updateBasis: '最新稳定版 ZIP',
+          preflightCheck: 'GitHub SHA-256、插件名称与版本',
+          compatNote: '整体替换目录，手改内容保留在备份中'
+        },
+        {
+          id: 'superpowers',
+          name: 'Superpowers',
+          repoUrl: 'https://github.com/obra/superpowers',
+          kindLabel: 'Git 仅快进',
+          updateBasis: '上游默认分支',
+          preflightCheck: 'HTTPS 来源、干净工作区、仅快进',
+          compatNote: '支持指向检出目录的链接，记录更新前提交号'
+        },
+        {
+          id: 'plc-programming',
+          name: 'PLC Programming',
+          repoUrl: 'https://github.com/SmailG/plc-programming',
+          kindLabel: 'Git 仅快进',
+          updateBasis: '上游默认分支',
+          preflightCheck: 'HTTPS 来源、干净工作区、仅快进',
+          compatNote: '支持指向检出目录的链接，记录更新前提交号'
+        },
+
+  {
+    "id": "agent-skills",
+    "name": "Agent Skills",
+    "repoUrl": "https://github.com/addyosmani/agent-skills",
+    "kindLabel": "稳定版标签 / Git",
+    "updateBasis": "稳定版标签或 Git 快进",
+    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
+    "compatNote": "标签归档无独立签名，Git 仓库仅快进"
+  },
+  {
+    "id": "scientific-agent-skills",
+    "name": "Scientific Agent Skills",
+    "repoUrl": "https://github.com/K-Dense-AI/scientific-agent-skills",
+    "kindLabel": "稳定版标签 / Git",
+    "updateBasis": "稳定版标签或 Git 快进",
+    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
+    "compatNote": "标签归档无独立签名，Git 仓库仅快进"
+  },
+  {
+    "id": "egm",
+    "name": "Google EGM",
+    "repoUrl": "https://github.com/google/elephant-goldfish-model",
+    "kindLabel": "稳定版标签 / Git",
+    "updateBasis": "稳定版标签或 Git 快进",
+    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
+    "compatNote": "标签归档无独立签名，Git 仓库仅快进"
+  },
+  {
+    "id": "agy-fast",
+    "name": "AGY Fast",
+    "repoUrl": "https://github.com/INK-Q/agy-fast",
+    "kindLabel": "稳定版标签 / Git",
+    "updateBasis": "稳定版标签或 Git 快进",
+    "preflightCheck": "检查来源、名称、版本、入口或 Git 工作区",
+    "compatNote": "需要 Node.js 20+"
+  }
+      ];
+
+      var state = {
+        zh: true,
+        plugins: [],
+        mode: 'install'
+      };
+
+      var zhCard = document.getElementById('zhCard');
+      var zhCheckbox = document.getElementById('zhCheckbox');
+      var pluginGrid = document.getElementById('pluginGrid');
+      var pluginCountBadge = document.getElementById('pluginCountBadge');
+      var guardAlert = document.getElementById('guardAlert');
+      var generatedCommandEl = document.getElementById('generatedCommand');
+      var commandSummaryEl = document.getElementById('commandSummary');
+      var copyCommandBtn = document.getElementById('copyCommandBtn');
+      var copyBtnText = document.getElementById('copyBtnText');
+      var scopeTableBody = document.getElementById('scopeTableBody');
+      var btnDefaultOnly = document.getElementById('btnDefaultOnly');
+      var btnSelectAllPlugins = document.getElementById('btnSelectAllPlugins');
+      var modeTabs = document.querySelectorAll('.mode-tab');
+      var menuToggle = document.getElementById('menuToggle');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderScopeTable() {
+        var rows = [ZH_COMPONENT].concat(PLUGIN_REGISTRY);
+        scopeTableBody.innerHTML = rows.map(function (item) {
+          return (
+            '<tr>' +
+              '<td>' +
+                '<a class="component-link" href="' + escapeHtml(item.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                  escapeHtml(item.name) +
+                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
+                    '<path d="M15 3h6v6M10 14L21 3"/>' +
+                  '</svg>' +
+                '</a>' +
+              '</td>' +
+              '<td>' + escapeHtml(item.updateBasis) + '</td>' +
+              '<td>' + escapeHtml(item.preflightCheck) + '</td>' +
+              '<td>' + escapeHtml(item.compatNote) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function renderPluginCards() {
+        pluginGrid.innerHTML = PLUGIN_REGISTRY.map(function (plugin) {
+          var checked = state.plugins.indexOf(plugin.id) !== -1;
+          return (
+            '<label class="plugin-card' + (checked ? ' is-selected' : '') + '" data-plugin-id="' + escapeHtml(plugin.id) + '">' +
+              '<input type="checkbox" class="check-input plugin-checkbox" value="' + escapeHtml(plugin.id) + '"' + (checked ? ' checked' : '') + '>' +
+              '<div class="option-body">' +
+                '<div class="option-top">' +
+                  '<span class="option-name">' + escapeHtml(plugin.name) + '</span>' +
+                  '<span class="option-tag">' + escapeHtml(plugin.kindLabel) + '</span>' +
+                '</div>' +
+                '<div class="option-meta"><code class="inline-code">' + escapeHtml(plugin.id) + '</code> · ' + escapeHtml(plugin.updateBasis) + '</div>' +
+              '</div>' +
+            '</label>'
+          );
+        }).join('');
+
+        var inputs = pluginGrid.querySelectorAll('.plugin-checkbox');
+        for (var i = 0; i < inputs.length; i++) {
+          inputs[i].addEventListener('change', onPluginToggle);
+        }
+      }
+
+      function showGuard(show) {
+        if (show) {
+          guardAlert.classList.add('visible');
+        } else {
+          guardAlert.classList.remove('visible');
+        }
+      }
+
+      function buildCommand() {
+        var orderedPlugins = PLUGIN_REGISTRY
+          .map(function (p) { return p.id; })
+          .filter(function (id) { return state.plugins.indexOf(id) !== -1; });
+
+        if (state.mode === 'preview') {
+          var previewParts = ['python', '.\\sync.py', 'check'];
+          if (!state.zh) {
+            previewParts.push('--no-zh');
+          }
+          if (orderedPlugins.length > 0) {
+            previewParts.push('--plugins');
+            previewParts = previewParts.concat(orderedPlugins);
+          }
+          return previewParts.join(' ');
+        }
+
+        var installParts = ['.\\setup.ps1', '-Action', 'Install'];
+        if (!state.zh) {
+          installParts.push('-NoZh');
+        }
+        if (orderedPlugins.length > 0) {
+          installParts.push('-Plugins');
+          installParts.push(orderedPlugins.join(','));
+        }
+        return installParts.join(' ');
+      }
+
+      function buildSummary() {
+        var selectedNames = PLUGIN_REGISTRY
+          .filter(function (p) { return state.plugins.indexOf(p.id) !== -1; })
+          .map(function (p) { return p.name; });
+
+        var scopeParts = [];
+        if (state.zh) {
+          scopeParts.push('同步简体中文汉化');
+        } else {
+          scopeParts.push('保留原版界面（-NoZh）');
+        }
+
+        if (selectedNames.length > 0) {
+          scopeParts.push('同步插件：' + selectedNames.join('、'));
+        } else {
+          scopeParts.push('不维护任何插件');
+        }
+
+        var actionDesc = state.mode === 'preview'
+          ? '仅执行一次版本查询预览，不改动反重力文件，也不注册计划任务。'
+          : '注册并启动计划任务 AntigravitySync-Windows，登录期间每 5 分钟检查一次本地变化。';
+
+        return '<strong>当前配置：</strong>' + escapeHtml(scopeParts.join('，')) + '；' + escapeHtml(actionDesc);
+      }
+
+      function syncUI() {
+        zhCheckbox.checked = state.zh;
+        zhCard.classList.toggle('is-selected', state.zh);
+        pluginCountBadge.textContent = '已选 ' + state.plugins.length + ' / ' + PLUGIN_REGISTRY.length;
+
+        var cards = pluginGrid.querySelectorAll('.plugin-card');
+        for (var i = 0; i < cards.length; i++) {
+          var id = cards[i].getAttribute('data-plugin-id');
+          var isSelected = state.plugins.indexOf(id) !== -1;
+          cards[i].classList.toggle('is-selected', isSelected);
+          cards[i].querySelector('.plugin-checkbox').checked = isSelected;
+        }
+
+        generatedCommandEl.textContent = buildCommand();
+        commandSummaryEl.innerHTML = buildSummary();
+      }
+
+      function onPluginToggle(e) {
+        var id = e.target.value;
+        var idx = state.plugins.indexOf(id);
+
+        if (e.target.checked) {
+          if (idx === -1) {
+            state.plugins.push(id);
+          }
+          showGuard(false);
+        } else {
+          if (!state.zh && state.plugins.length === 1 && idx !== -1) {
+            e.target.checked = true;
+            showGuard(true);
+            return;
+          }
+          if (idx !== -1) {
+            state.plugins.splice(idx, 1);
+          }
+          showGuard(false);
+        }
+        syncUI();
+      }
+
+      zhCheckbox.addEventListener('change', function (e) {
+        if (!e.target.checked && state.plugins.length === 0) {
+          e.target.checked = true;
+          showGuard(true);
+          return;
+        }
+        state.zh = e.target.checked;
+        showGuard(false);
+        syncUI();
+      });
+
+      btnDefaultOnly.addEventListener('click', function () {
+        state.zh = true;
+        state.plugins = [];
+        showGuard(false);
+        syncUI();
+      });
+
+      btnSelectAllPlugins.addEventListener('click', function () {
+        state.plugins = PLUGIN_REGISTRY.map(function (p) { return p.id; });
+        showGuard(false);
+        syncUI();
+      });
+
+      for (var t = 0; t < modeTabs.length; t++) {
+        modeTabs[t].addEventListener('click', function () {
+          var mode = this.getAttribute('data-mode');
+          state.mode = mode;
+          for (var j = 0; j < modeTabs.length; j++) {
+            var isCurrent = modeTabs[j] === this;
+            modeTabs[j].classList.toggle('active', isCurrent);
+            modeTabs[j].setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+          }
+          syncUI();
+        });
+      }
+
+      function copyText(text, onDone) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(onDone, function () {
+            fallbackCopy(text, onDone);
+          });
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // Ignore copy errors on locked environments
+        }
+        document.body.removeChild(textarea);
+        onDone();
+      }
+
+      var copyTimer = null;
+      copyCommandBtn.addEventListener('click', function () {
+        var cmd = buildCommand();
+        copyText(cmd, function () {
+          copyCommandBtn.classList.add('copied');
+          copyBtnText.textContent = '已复制';
+          if (copyTimer) {
+            clearTimeout(copyTimer);
+          }
+          copyTimer = setTimeout(function () {
+            copyCommandBtn.classList.remove('copied');
+            copyBtnText.textContent = '复制命令';
+          }, 1800);
+        });
+      });
+
+      var inlineCopyBtns = document.querySelectorAll('.copy-inline');
+      for (var c = 0; c < inlineCopyBtns.length; c++) {
+        inlineCopyBtns[c].addEventListener('click', function () {
+          var btn = this;
+          var text = btn.getAttribute('data-copy');
+          copyText(text, function () {
+            var orig = btn.textContent;
+            btn.textContent = '已复制';
+            setTimeout(function () {
+              btn.textContent = orig;
+            }, 1500);
+          });
+        });
+      }
+
+      menuToggle.addEventListener('click', function () {
+        var isOpen = mobileDrawer.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      var drawerLinks = mobileDrawer.querySelectorAll('a');
+      for (var d = 0; d < drawerLinks.length; d++) {
+        drawerLinks[d].addEventListener('click', function () {
+          mobileDrawer.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      renderScopeTable();
+      renderPluginCards();
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
