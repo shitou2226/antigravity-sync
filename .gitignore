@@ -9,3 +9,6 @@ __pycache__/
 .ruff_cache/
 state.json
 backups/
+build/
+dist/
+*.spec

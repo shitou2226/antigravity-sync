@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+/*SKIN*/
+*{box-sizing:border-box}body{margin:0;font-size:14px;background-attachment:fixed}button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button:focus-visible,select:focus-visible{outline:2px solid #5eead4}button:disabled{opacity:.42;cursor:default}button:not(:disabled):hover{color:#6ef6e7}.primary:not(:disabled):hover{color:#061228;transform:translateY(-1px);filter:brightness(1.15)}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#273856;border-radius:9px}
+.top,.brand,.nav,.actions,.line,.row,.between,.tabs,.logo{display:flex;align-items:center}.top{height:62px;padding:0 3.6vw;gap:15px}.brand{font:650 19px "Segoe UI";gap:12px}.top small{color:#96aac8;font:12px Consolas}.nav{margin-left:auto;gap:16px}.nav button{color:#b0c1dc;font-size:13px}.nav button.active{color:#60eedb}.nav svg{width:17px;vertical-align:middle;margin-right:5px}
+main{max-width:1420px;margin:auto;padding:22px 3.5vw 25px}.hero{position:relative;overflow:hidden;padding:23px 30px;min-height:214px;margin-bottom:18px}.hero h1{font:650 32px "Segoe UI","Microsoft YaHei UI";margin:10px 0 3px;width:max-content}.hero p{margin:4px 0 17px;font-size:13px;max-width:63%}.hero .copy{position:relative;pointer-events:none}.hero button{pointer-events:auto}.eyebrow,.pill{padding:4px 10px;display:inline-flex;align-items:center;gap:6px}.dot{width:6px;height:6px;background:currentColor;box-shadow:0 0 10px currentColor;border-radius:50%}.orbital-svg{position:absolute;height:150%;top:-25%;width:41%;right:1%;overflow:visible}.eyebrow{background:none;border:0;box-shadow:none;padding:0;font-size:12px;letter-spacing:1px}.actions{gap:10px}.btn{font-size:13px;padding:9px 16px;white-space:nowrap}.btn svg{width:16px;vertical-align:-3px;margin-right:7px}.subtle{font-size:12px;color:#a8bbd3}.muted{color:#96a9c7;font-size:12px;line-height:1.75}.columns{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(265px,1fr);gap:18px;align-items:start}.panel{padding:18px 20px;min-width:0}.between{justify-content:space-between;gap:10px}h2{font-size:16px;margin:0;font-weight:600}.tabs{gap:4px}.tabs button{font-size:12px;color:#96a9c7;padding:5px 9px;border-radius:6px}.tabs .active{background:#153643;color:#74f7dd}.row{padding:10px 12px;margin-top:8px;gap:11px;min-height:52px}.row strong{font-size:13px;font-weight:600}.row .pill{margin-left:auto;white-space:nowrap;max-width:36%;overflow:hidden;display:block;text-overflow:ellipsis}.row small{font-size:11px;color:#95a6c3;margin-left:7px}.row input{width:16px;height:16px;accent-color:#4adac5;cursor:pointer;margin:0}.logo{width:30px;height:30px;border-radius:9px;justify-content:center;flex:none}.logo svg{width:18px;height:18px}.pill.error,.error{color:#ffae9f}.pill.available{color:#ffd889}.note{margin-top:10px}aside{display:grid;gap:14px}.panel p{margin:9px 0}.text{color:#62e4d6;font-size:12px;padding:4px 0}.thin{padding:7px 11px;font-size:12px}.line{gap:8px;flex-wrap:wrap}.switch{flex-shrink:0}.panel select{border:1px solid #283953;background:#0b1425;border-radius:7px;padding:7px;width:100%;font-size:12px;margin:12px 0 4px}.log{margin:16px 0 0;min-height:290px;max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:2}.logpage{margin-top:18px}.path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}dialog{background:#111f37;color:white;border:1px solid #31516b;border-radius:16px;max-width:425px;padding:24px}dialog p{font-size:14px;line-height:1.8;white-space:pre-line}dialog::backdrop{background:#010614ad}#notice{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:12px 24px;background:#183447;border:1px solid #40b5b7;border-radius:12px;box-shadow:0 6px 24px #0007;z-index:9}body.busy .hero:after{position:absolute;content:"";height:2px;width:46%;bottom:0;background:linear-gradient(90deg,transparent,#50eadc,transparent);animation:move 1.6s linear infinite}@keyframes move{from{left:-46%}to{left:100%}}[hidden]{display:none!important}@media(max-width:960px){.row small{display:block;margin:0}.panel{padding:15px}.hero{padding-left:22px}.row{gap:7px}.tabs button{padding:5px}.hero p{max-width:67%}.hero h1{font-size:28px}.orbital-svg{right:-2%;width:39%}.columns{gap:12px}.row .pill{max-width:32%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header class="top"><div class="brand"><svg width="39" height="35" viewBox="0 0 48 40"><defs><linearGradient id="brand" x2=".7" y2="1"><stop stop-color="#aaffed"/><stop offset="1" stop-color="#1390d3"/></linearGradient></defs><circle cx="24" cy="20" r="14" fill="url(#brand)"/><ellipse cx="24" cy="20" rx="23" ry="7" stroke="#85f7ea" stroke-width="2" fill="none" transform="rotate(-25 24 20)"/><circle cx="41" cy="8" r="3" fill="#ffd079"/></svg>Antigravity Sync</div><small>v0.2.0</small><div class="nav"><button id="overview" class="active">同步中心</button><button id="history">运行日志</button><button id="site">GitHub ↗</button></div></header>
+<main>
+<section class="hero"><!--PLANET--><div class="copy">
+<div class="eyebrow"><i class="dot"></i><span id="status">正在读取本机状态</span></div>
+<h1 id="title">Antigravity</h1>
+<p id="subtitle">检测客户端版本和已安装的插件…</p>
+<div class="actions"><button class="btn primary" id="scan" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>检查更新</button><button class="btn" id="apply" disabled>同步所选</button><button class="subtle" id="choose">选择目录</button></div>
+</div></section>
+<div class="columns" id="home">
+<section class="panel"><div class="between"><h2>同步组件</h2><div class="tabs"><button class="active" id="installed" disabled>已识别</button><button id="all" disabled>全部</button><button id="toggle" disabled>全选</button></div></div>
+<div id="list"></div><div class="between note"><span class="muted" id="count"></span><button class="text" id="plugins">打开插件目录 ↗</button></div></section>
+<aside><section class="panel"><div class="between"><h2>自动同步</h2><button id="auto" class="switch" role="switch" aria-label="自动同步" aria-checked="false" disabled></button></div><p class="muted" id="task">登录后每 5 分钟检查本地变化，每 6 小时巡检插件。</p><button class="text" id="save" hidden>保存所选组件</button></section>
+<section class="panel"><div class="between"><h2>备份与恢复</h2><button class="text" id="backup">打开目录 ↗</button></div>
+<select id="points" aria-label="同版本资源备份"></select><div class="between"><span class="muted">仅恢复客户端资源</span><button id="restore" class="btn thin" disabled>恢复</button></div></section>
+<section class="panel"><div class="between"><h2>本机信息</h2><button class="text" id="refresh">刷新</button></div><p class="muted path" id="dir"></p><div class="muted" id="last"></div></section></aside>
+</div>
+<section class="panel logpage" id="logpage" hidden><div class="between"><h2>运行日志</h2><div class="line"><button class="btn thin" id="reload">刷新日志</button><button class="text" id="folder">打开日志目录 ↗</button></div></div><pre class="log" id="log"></pre></section>
+</main>
+<dialog id="confirm"><h2 id="question"></h2><p id="explain"></p><div class="actions"><button class="btn primary" id="yes">确认</button><button class="btn" id="no">取消</button></div></dialog>
+<div id="notice" role="status"></div>
+<script>
+/*ORBIT*/
+</script><script>
+const $=id=>document.getElementById(id);
+let data,api,all=false,busy=false,results={},timer,chosen=new Set();
+const icons=['M3 5h12M9 2v3M5 8q2 6 9 9M13 5q-1 9-10 13M13 22l5-13 5 13M15 18h6','M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0M8 9l7 7','M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18','M13 2L4 14h7l-1 8 10-13h-8z','M5 5h14v14H5zM2 9h3M2 15h3M19 9h3M19 15h3M9 2v3M15 2v3M9 19v3M15 19v3','M4 4h16v16H4zM8 9h8M8 14h6','M8 3h8M10 3v7L4 20h16l-6-10V3M8 15h8','M4 7h16v12H4zM8 7V4h8v3M8 12h8','M2 12h20M12 2v20M5 5l14 14M5 19L19 5'];
+function toast(s){clearTimeout(timer);$('notice').textContent=s;$('notice').style.display='block';timer=setTimeout(()=>$('notice').style.display='none',4800)}
+function ask(title,detail,cb){$('question').textContent=title;$('explain').textContent=detail;$('yes').onclick=()=>{$('confirm').close();cb()};$('no').onclick=()=>$('confirm').close();$('confirm').showModal()}
+function info(s){$('subtitle').textContent=s}
+function show(logs){$('home').hidden=logs;$('logpage').hidden=!logs;$('history').classList.toggle('active',logs);$('overview').classList.toggle('active',!logs)}
+function refreshRows(){
+ if(!data)return;
+ $('all').disabled=$('installed').disabled=busy; $('list').replaceChildren();
+ let n=0;
+ data.rows.forEach((r,i)=>{
+ if(r.installed)n++;if(!all&&!r.installed)return;
+ const row=document.createElement('label');row.className='row';
+ const color=['#4ce7d4','#67beff','#c1a0ff','#ffd082','#7ddfd1','#aeaffe','#67beff','#f9bc82','#a7d3ff'][i];
+ row.innerHTML='<input type="checkbox"><div class="logo" style="color:'+color+';background:'+color+'16"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg></div><div><strong></strong><small></small></div><span class="pill"></span>';
+ const box=row.querySelector('input');box.checked=chosen.has(r.id);box.disabled=busy||!r.installed;box.onchange=()=>{box.checked?chosen.add(r.id):chosen.delete(r.id);buttons()};
+ row.querySelector('strong').textContent=r.name;
+ row.querySelector('small').textContent=r.version && r.id!=='zh'?'v'+r.version:'';
+ let [cls,msg]=results[r.id]||['',r.installed?'待检查':'未安装'];const pill=row.querySelector('.pill');pill.classList.add(cls==='current'?'ok':cls||'idle');pill.textContent=msg;pill.title=msg;
+ $('list').append(row)
+ });
+ $('installed').textContent='已识别 '+n;$('all').textContent='全部 '+data.rows.length;
+ $('all').classList.toggle('active',all);$('installed').classList.toggle('active',!all);buttons()
+}
+function buttons(){
+ $('count').textContent='已选择 '+chosen.size+' 项';
+ $('toggle').textContent=chosen.size===data.rows.filter(r=>r.installed).length?'取消全选':'全选';
+ $('apply').disabled=busy||!chosen.size||!data.version;$('scan').disabled=busy||!data.version;
+ $('auto').disabled=busy||!['on','off'].includes(data.task);
+ $('restore').disabled=busy||!data.backups.length;
+ $('save').hidden=data.task!=='on'||data.rows.every(r=>chosen.has(r.id)===r.chosen);
+ $('last').textContent='上次检查　'+data.last;
+}
+function render(){
+ $('status').textContent=!data.version?'等待选择客户端':data.running?'客户端运行中':'客户端已退出';
+ $('title').textContent=data.version?'Antigravity  '+data.version:'选择反重力安装目录';
+ $('dir').textContent=data.folder;$('dir').title=data.folder;
+ $('log').textContent=data.logs.join('\n')||'还没有运行记录。';
+ $('task').textContent=({on:'每 5 分钟检查本地变化，每 6 小时巡检插件。退出反重力后自动安装。',off:'开启后在后台维护所选组件，反重力退出后再安装。',legacy:'已检测到独立自动任务。由原任务管理，避免重复更新。',cli:'已有脚本版计划任务，请用原脚本管理。',unknown:'无法读取计划任务，请检查系统服务。'})[data.task];
+ $('auto').setAttribute('aria-checked',['on','legacy','cli'].includes(data.task));
+ $('points').replaceChildren();if(!data.backups.length)$('points').add(new Option('暂无同版本资源备份',''));else data.backups.forEach(x=>$('points').add(new Option(x.slice(0,15),x)));
+ refreshRows()
+}
+async function call(name,...args){const r=await api[name](...args);if(r?.error)throw Error(r.error);return r}
+async function load(reset=false){
+ data=await call('snapshot');if(reset)chosen=new Set(data.rows.filter(x=>x.chosen&&x.installed).map(x=>x.id));
+ else chosen=new Set([...chosen].filter(id=>data.rows.some(r=>r.id===id&&r.installed)));
+ render();info(!data.version?'选择包含 Antigravity.exe 的文件夹。':'已识别 '+(data.rows.filter(x=>x.installed).length-1)+' 款支持的插件。检查更新后，勾选需要同步的组件。')
+}
+async function work(msg,fn){
+ if(busy)return;busy=true;document.body.classList.add('busy');info(msg);
+ for(const k of ['choose','refresh','reload','save','toggle'])$(k).disabled=true;
+ refreshRows();
+ try{await fn()}catch(e){info(e.message);toast(e.message)}finally{busy=false;document.body.classList.remove('busy');for(const k of ['choose','refresh','reload','save','toggle'])$(k).disabled=false;refreshRows()}
+}
+function targets(){return data.rows.filter(r=>chosen.has(r.id)).map(r=>r.name).join('、')}
+$('scan').onclick=()=>work('正在查询 GitHub 上游版本…',async()=>{
+ let r=await call('check');results=r.results;data.last=r.last;$('log').textContent=r.logs.join('\n');
+ let vals=Object.values(results),up=vals.filter(a=>a[0]==='available').length,fail=vals.filter(a=>a[0]==='error').length;
+ info('检查完成　'+up+' 项可更新，'+fail+' 项检查失败。'+(fail?'请查看运行日志。':up?'请勾选要更新的组件。':'当前没有可用更新。'))
+});
+$('apply').onclick=()=>ask('同步所选组件？',targets()+'\n将从 GitHub 下载更新并备份旧文件。非 Git 插件目录将被替换，手动修改不会自动合并。请先退出反重力。',()=>work('正在核对版本、备份并同步…',async()=>{
+ let r=await call('apply',[...chosen]);await load();results={...results,...r.results};info('本轮处理 '+Object.keys(r.results).length+' 项，请查看下方组件状态。')
+}));
+function schedule(on){ask(on?'保存自动同步设置？':'关闭自动同步？',on?'将 EXE 复制到本机用户目录，注册 Windows 计划任务，自动更新 '+targets()+'。未安装的插件会跳过。':'移除计划任务，保留文件和备份。',()=>work('正在设置计划任务…',async()=>{await call('schedule',[...chosen],on);await load(true);toast('计划任务已更新')}))}
+$('auto').onclick=()=>schedule(data.task!=='on');$('save').onclick=()=>schedule(true);
+$('restore').onclick=()=>ask('恢复汉化资源备份？','将备份现有资源再还原所选版本。请先退出反重力，并关闭自动同步。',()=>work('正在验证并还原备份…',async()=>{await call('restore',$('points').value);results={};await load();toast('恢复完成')}));
+$('choose').onclick=()=>work('请选择安装目录…',async()=>{const r=await call('choose');if(r.ok)results={};await load()});
+$('refresh').onclick=$('reload').onclick=()=>work('正在刷新状态…',async()=>{results={};await load()});
+$('all').onclick=()=>{all=true;refreshRows()};$('installed').onclick=()=>{all=false;refreshRows()};
+$('toggle').onclick=()=>{let ids=data.rows.filter(x=>x.installed).map(x=>x.id);chosen=chosen.size===ids.length?new Set():new Set(ids);refreshRows()};
+$('overview').onclick=()=>show(false);$('history').onclick=()=>show(true);
+$('backup').onclick=()=>api.reveal('backup');$('plugins').onclick=()=>api.reveal('plugins');$('folder').onclick=()=>api.reveal('log');$('site').onclick=()=>api.website();
+for(const ev of ['dragover','drop'])window.addEventListener(ev,e=>e.preventDefault());
+window.addEventListener('pywebviewready',()=>{api=window.pywebview.api;work('正在检测本机组件…',()=>load(true))})
+</script></body></html>

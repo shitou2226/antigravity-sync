@@ -12,7 +12,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest -v
+      - run: python -X utf8 -m unittest -v
       - shell: pwsh
         run: |
           $null = [scriptblock]::Create((Get-Content ./setup.ps1 -Raw))
+          $null = [scriptblock]::Create((Get-Content ./build-desktop.ps1 -Raw))

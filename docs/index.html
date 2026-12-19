@@ -1097,7 +1097,7 @@
         <div>
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>Windows 10 / 11 · Python 3.11+ · 独立社区工具</span>
+            <span>Windows 10 / 11 x64 · 桌面版免装 Python</span>
           </div>
           <h1>
             反重力升级后，<br>
@@ -1108,14 +1108,14 @@
           </p>
 
           <div class="hero-cta">
-            <a class="btn btn-primary" href="https://github.com/shitou2226/antigravity-sync/releases/latest" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-primary" href="https://github.com/shitou2226/antigravity-sync/releases/latest/download/AntigravitySync.exe" target="_blank" rel="noopener noreferrer">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/>
                 <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
               </svg>
-              下载最新版本
+              下载 Windows EXE
             </a>
-            <a class="btn btn-ghost" href="#generator">生成安装命令</a>
+            <a class="btn btn-ghost" href="#generator">脚本版命令</a>
             <a class="btn btn-ghost" href="https://github.com/shitou2226/antigravity-sync" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
             <a class="btn btn-ghost" href="https://github.com/shitou2226/antigravity-sync/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English</a>
           </div>
@@ -1297,18 +1297,18 @@
         <div class="steps-bar" aria-label="运行流程">
           <div class="step-chip">
             <span class="step-num">01 / PREPARE</span>
-            <strong>准备运行环境</strong>
-            <span>需要 Windows 10/11、Python 3.11+（含 pythonw.exe）、PowerShell 与 curl；Git 插件还需 Git for Windows。</span>
+            <strong>选择版本</strong>
+            <span>桌面版直接下载 EXE。脚本版需要 Python 3.11+。两个版本任选其一。</span>
           </div>
           <div class="step-chip">
             <span class="step-num">02 / PREVIEW</span>
             <strong>先预览再安装</strong>
-            <span>下载 Latest Release ZIP 解压后，先执行预览检查查询版本，不改动反重力也不注册计划任务。</span>
+            <span>桌面版点“检查更新”。脚本版解压 ZIP 后运行预览命令，核对更新内容。</span>
           </div>
           <div class="step-chip">
             <span class="step-num">03 / INSTALL</span>
-            <strong>勾选配置命令</strong>
-            <span>运行 <code class="inline-code">setup.ps1 -Action Install</code> 注册用户级任务；后续再次运行可覆盖选择。</span>
+            <strong>勾选组件</strong>
+            <span>需要定期维护时开启“自动同步”，或使用下方脚本注册计划任务。</span>
           </div>
           <div class="step-chip">
             <span class="step-num">04 / WATCH</span>
@@ -1319,13 +1319,19 @@
       </div>
     </section>
 
-    <!-- Interactive Command Generator -->
+    <section class="container" id="desktop">
+  <div class="section-kicker">WINDOWS DESKTOP · V0.2.0</div>
+  <h2>一个窗口，管理汉化与插件</h2>
+  <p style="color:#abbed7;line-height:1.85">双击 EXE，检查更新，勾选组件。支持同版本资源恢复，已有任务不会重复注册。需要系统 WebView2，Git 插件另需 Git for Windows。桌面版未签名，可在发布页核对 SHA-256。</p>
+  <img src="desktop.png" loading="lazy" alt="Antigravity Sync 桌面客户端的同步中心、计划任务与恢复面板" width="1120" height="760" style="display:block;width:100%;height:auto;margin:24px auto;border-radius:20px;border:1px solid #243954">
+</section>
+<!-- Interactive Command Generator -->
     <section id="generator">
       <div class="container">
         <div class="section-head">
           <div>
             <div class="section-kicker">Interactive Command Builder</div>
-            <h2>交互式安装命令勾选器</h2>
+            <h2>脚本版 · 生成安装命令</h2>
           </div>
           <p class="section-note">默认仅启用简体中文汉化。按需勾选你已在本地安装的插件，实时生成 PowerShell 安装或预览命令。</p>
         </div>

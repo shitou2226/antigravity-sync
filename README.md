@@ -4,7 +4,7 @@
 
 [![Windows tests](https://github.com/shitou2226/antigravity-sync/actions/workflows/checks.yml/badge.svg)](https://github.com/shitou2226/antigravity-sync/actions/workflows/checks.yml)
 [![Release](https://img.shields.io/github/v/release/shitou2226/antigravity-sync?color=137969)](https://github.com/shitou2226/antigravity-sync/releases)
-![Python](https://img.shields.io/badge/Python-3.11%2B-356a99)
+![Windows x64](https://img.shields.io/badge/Desktop-EXE%20x64-356a99)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-1864ad)
 
 # Antigravity Sync
@@ -14,6 +14,19 @@
 [快速上手](#快速上手) · [支持范围](#支持范围) · [查看状态](#查看状态) · [恢复与卸载](#恢复与卸载)
 
 ## 快速上手
+
+**[下载 Windows x64 桌面版 · AntigravitySync.exe](https://github.com/shitou2226/antigravity-sync/releases/latest/download/AntigravitySync.exe)**　[版本记录和 SHA-256 校验值](https://github.com/shitou2226/antigravity-sync/releases/latest)
+
+下载后双击运行，无需安装 Python。适用于 Windows 10/11 x64，需要 Microsoft Edge WebView2 运行时、PowerShell 和 curl。使用 Git 仓库版插件时还需要 Git for Windows。当前 EXE 未签名，可用 PowerShell 的 `Get-FileHash .\AntigravitySync.exe` 核对发布页校验值。
+
+![Antigravity Sync Windows 桌面版界面预览](docs/desktop.png)
+
+1. 点 **检查更新** 查看简体中文和已安装插件的状态。未识别客户端时，点 **选择目录** 指向包含 Antigravity.exe 的文件夹。
+2. 勾选需要维护的组件。完全退出反重力后，点 **同步所选**。非 Git 插件会整体替换目录，确认前请留意手动修改。
+3. 需要后台更新时打开 **自动同步**。应用将工作副本保存到 `%LOCALAPPDATA%\AntigravitySync\worker.exe`，注册用户级计划任务。登录期间每 5 分钟检查本地文件，每 6 小时巡检插件。失败后每小时重试。已有脚本任务时，桌面版会保留原任务，避免重复更新。
+4. 恢复界面资源前，请关闭自动同步并退出反重力。在 **备份与恢复** 选择同版本备份。插件目录和 Git 提交的恢复方法见下文。
+
+## 可选的脚本版
 
 需要 Windows 10/11、[Python 3.11 或更高版本](https://www.python.org/downloads/windows/) 和系统自带的 PowerShell、curl。Git 插件还需要 [Git for Windows](https://git-scm.com/download/win)。
 
@@ -95,7 +108,7 @@ plc-programming | current
 
 ## 恢复与卸载
 
-1. 运行 `.\setup.ps1 -Action Remove` 移除定时任务。已安装的汉化、插件和备份会保留。
+1. 桌面版关闭 **自动同步** 后即可删除 EXE。脚本版运行 `.\setup.ps1 -Action Remove` 移除定时任务。已安装的汉化、插件和备份会保留。
 2. 退出反重力，在 `%LOCALAPPDATA%\AntigravitySync\backups` 中找到与当前版本一致的备份。
 3. 汉化可将备份的 `app.asar` 复制回客户端 `resources`。插件可先重命名现有目录，再复制回同名备份。Git 插件记录了更新前的提交号，可在对应仓库检查差异后恢复。
 
@@ -104,3 +117,17 @@ plc-programming | current
 运行 `python -m unittest -v` 即可离线测试。欢迎提交 [Issue](https://github.com/shitou2226/antigravity-sync/issues)，附上客户端版本、插件名和脱敏后的报错。不要附带登录信息或完整配置。
 
 感谢上表各项目维护者。此仓库只分发同步工具，汉化包和插件从各自项目获取。
+
+
+## 从源码构建 Windows 桌面版
+
+使用 64 位 Python 3.11 创建虚拟环境，运行以下 PowerShell 命令。构建结果在 `dist\AntigravitySync.exe`。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-desktop.txt
+.\.venv\Scripts\python.exe -m unittest -v
+.\build-desktop.ps1 -Python .\.venv\Scripts\python.exe
+```
+
+桌面端使用 pywebview 和系统 WebView2 渲染界面，复用官网的星球动画。第三方声明见 [NOTICE](desktop/NOTICE.txt)。

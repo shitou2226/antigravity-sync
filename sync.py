@@ -68,7 +68,7 @@ def save(f, obj):
     t.replace(f)
 
 
-def run(*args, cwd=None):
+def run(*args, cwd=None, timeout=180):
     env = os.environ.copy()
     for key in list(env):
         if key.upper().startswith(("GIT_", "GH_", "GITHUB_")):
@@ -81,7 +81,7 @@ def run(*args, cwd=None):
         check=False,
         cwd=cwd,
         capture_output=True,
-        timeout=180,
+        timeout=timeout,
         env=env,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )

@@ -6,7 +6,17 @@
 
 Keep Simplified Chinese localization and selected plugins in sync after Google Antigravity updates on Windows. The scheduled task waits for the app to close, checks the installed version, and backs up each component before replacing it.
 
-## Get started
+## Windows desktop
+
+[Download AntigravitySync.exe for Windows x64](https://github.com/shitou2226/antigravity-sync/releases/latest/download/AntigravitySync.exe) · [SHA-256 checksums](https://github.com/shitou2226/antigravity-sync/releases/latest)
+
+The Chinese-language desktop app includes its own Python runtime. Windows 10/11 x64, Edge WebView2, PowerShell and curl are required. Git checkouts need Git for Windows. The current binary is unsigned.
+
+![Windows desktop preview](docs/desktop.png)
+
+Select **检查更新** to check for updates. Pick components, exit Antigravity and press **同步所选** to sync. **自动同步** registers a per-user task and saves a worker copy under `%LOCALAPPDATA%\AntigravitySync`. Turn it off before restoring a matching resource backup or deleting the executable. Existing script tasks stay under their original management.
+
+## Optional command-line setup
 
 Use Windows 10 or 11, Python 3.11+ with pythonw.exe, PowerShell, and curl. Git plugins also require Git for Windows. Extract the release ZIP and open PowerShell in the directory containing setup.ps1.
 
