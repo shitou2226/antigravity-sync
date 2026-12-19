@@ -1,4 +1,4 @@
-[简体中文](README.md) · [Download](https://github.com/shitou2226/antigravity-sync/releases/latest) · [Issues](https://github.com/shitou2226/antigravity-sync/issues)
+[Project website](https://shitou2226.github.io/antigravity-sync/) · [简体中文](README.md) · [Download](https://github.com/shitou2226/antigravity-sync/releases/latest) · [Issues](https://github.com/shitou2226/antigravity-sync/issues)
 
 ![Antigravity Sync for Windows](docs/banner.svg)
 

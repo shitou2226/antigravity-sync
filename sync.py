@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import struct
 import subprocess
 import sys
@@ -212,7 +213,14 @@ def plan(name, ver):
         if git(name, "rev-parse", "HEAD") != rev:
             return {"sha": rev}
         return None
-    require(dest.resolve() == dest.absolute(), "Linked release directory; skipped")
+    require(
+        not dest.is_symlink()
+        and not (
+            getattr(dest.lstat(), "st_file_attributes", 0)
+            & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        ),
+        "Linked release directory; skipped",
+    )
     plugin = load(dest / "plugin.json")
     require(plugin["name"] == name, "Plugin identity mismatch")
     if name in NATIVE:

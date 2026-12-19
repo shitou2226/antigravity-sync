@@ -1,4 +1,4 @@
-[English](README.en.md) · [下载最新版本](https://github.com/shitou2226/antigravity-sync/releases/latest) · [报告问题](https://github.com/shitou2226/antigravity-sync/issues)
+[项目主页 · 安装命令生成器](https://shitou2226.github.io/antigravity-sync/) · [English](README.en.md) · [下载最新版本](https://github.com/shitou2226/antigravity-sync/releases/latest) · [报告问题](https://github.com/shitou2226/antigravity-sync/issues)
 
 ![Antigravity Sync · Windows 反重力汉化与插件自动更新](docs/banner.svg)
 
