@@ -12,7 +12,13 @@ Keep Simplified Chinese localization and selected plugins in sync after Google A
 
 The Chinese-language desktop app includes its own Python runtime. Windows 10/11 x64, Edge WebView2, PowerShell and curl are required. Git checkouts need Git for Windows. The current binary is unsigned.
 
-![Windows desktop preview](docs/desktop.png)
+[60-second demo with Chinese captions](https://github.com/shitou2226/antigravity-sync/releases/download/v0.3.0/demo.mp4) · [MIT license](LICENSE)
+
+![Language switching and plugin search on an isolated Antigravity 2.42.0 copy](docs/demo.gif)
+
+Close Antigravity and select **一键汉化** to install matching Chinese resources. **恢复英文** restores a same-version local backup and pauses automatic localization. The tool checks the package version and preload script for localization markers and verifies the saved digest before restoring. If no original is available, repair the app with the official installer first. Re-register older CLI tasks using the new setup script to honor the language preference.
+
+Open **插件市场** to manage supported Antigravity plugins and find GitHub projects. Six release-based plugins support installation. Git checkouts must already exist. Disabling a plugin moves its directory to a sibling folder until you enable it again. Codex uses the public OpenAI catalog and the local CLI for supported install and removal actions. DeepSeek Harness lists local desktop dependencies and npm candidates tagged dsh-plugin. Copy the package name and review it in DSH before installation. Only Antigravity search sends your query to GitHub. Use public plugin names only.
 
 Select **检查更新** to check for updates. Pick components, exit Antigravity and press **同步所选** to sync. **自动同步** registers a per-user task and saves a worker copy under `%LOCALAPPDATA%\AntigravitySync`. Turn it off before restoring a matching resource backup or deleting the executable. Existing script tasks stay under their original management.
 

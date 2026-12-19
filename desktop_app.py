@@ -5,6 +5,7 @@ import ctypes
 import os
 import re
 import shutil
+import struct
 import sys
 import tempfile
 import threading
@@ -12,6 +13,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
+import market
 import sync
 
 ROOT = Path(__file__).resolve().parent
@@ -31,7 +33,7 @@ def fast_running():
     )
 
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 NAMES = {
     "zh": "简体中文",
     "agy-capsule": "AGY Capsule",
@@ -141,8 +143,12 @@ def display_version(n, v):
 
 
 def problem(e):
+    if isinstance(e, sync.ClientChanged):
+        return "请退出反重力并刷新版本"
     msg = str(e)
     for fragment, zh in [
+        ("SHA-256", "文件校验不通过，已停止"),
+        ("codex.exe exited", "请检查 Codex CLI 版本及插件安装策略"),
         ("curl.exe exited 22", "暂无匹配发布或 GitHub 限流"),
         ("curl.exe", "下载失败，请检查网络"),
         ("edits", "有本地修改，已跳过"),
@@ -245,9 +251,70 @@ def find_client():
 
 class Bridge:
     @guarded
+    def catalog(self, platform, query, online):
+        return market.search(platform, query.strip(), online)
+
+    @guarded
+    def plugin(self, platform, key, action):
+        with file_lock():
+            market.change(platform, key, action)
+        sync.record(platform + " · " + key + " · " + action)
+        return {"ok": True}
+
+    @guarded
+    def source(self, url):
+        sync.require(
+            re.fullmatch(
+                r"https://(github\.com/[\w.-]+/[\w.-]+|www\.npmjs\.com/package/(@[\w.-]+/)?[\w.-]+)",
+                url,
+                re.ASCII,
+            ),
+            "链接无效",
+        )
+        os.startfile(url)
+        return {"ok": True}
+
+    @guarded
+    def language(self, mode):
+        with file_lock():
+            v = find_client()
+            sync.require(v and mode in ("zh", "en"), "请先选择安装目录")
+            sync.require(not sync.running(), "请先完全退出反重力，包括托盘进程。")
+            if mode == "en":
+                if task_state() == "on" and getattr(sys, "frozen", False):
+                    register(True)
+                sync.restore_english(v)
+            else:
+                item = sync.plan("zh", v)
+                if item:
+                    sync.apply("zh", item, v)
+                sync.save(HOME / "language.json", {"mode": "zh"})
+        sync.record(v + (" · 已恢复英文" if mode == "en" else " · 已切换简体中文"))
+        return {"ok": True}
+
+    @guarded
     def snapshot(self):
         v = find_client()
         data = prefs()
+        if v and not sync.original(v).exists():
+            try:
+                with file_lock():
+                    for point in reversed(restore_points(v)):
+                        try:
+                            sync.remember(HOME / "backups" / point / "app.asar", v)
+                        except (
+                            OSError,
+                            ValueError,
+                            KeyError,
+                            TypeError,
+                            IndexError,
+                            struct.error,
+                        ):
+                            continue
+                        if sync.original(v).exists():
+                            break
+            except ValueError:
+                pass  # Worker owns the lock. Retry migration on refresh.
         rows = [
             dict(
                 id=n,
@@ -263,6 +330,8 @@ class Bridge:
         except Exception:
             state = "unknown"
         return dict(
+            english=bool(v and sync.original(v).is_file()),
+            stay_en=sync.load_state(HOME / "language.json").get("mode") == "en",
             version=v,
             folder=str(sync.APP),
             running=sync.running() if v else False,
@@ -325,6 +394,8 @@ class Bridge:
                         msg = ["skip", "已跳过"]
                     else:
                         sync.apply(n, item, v)
+                        if n == "zh":
+                            sync.save(HOME / "language.json", {"mode": "zh"})
                         msg = ["current", "已更新"]
                 except sync.ClientChanged:
                     results[n] = ["error", "客户端已重启，已暂停"]
@@ -402,6 +473,7 @@ def markup():
         .read_text("utf8")
         .replace("<!--PLANET-->", svg)
         .replace("/*SKIN*/", (ROOT / "desktop/skin.css").read_text("utf8"))
+        .replace("/*MARKET*/", (ROOT / "desktop/market.js").read_text("utf8"))
         .replace("/*ORBIT*/", (ROOT / "docs/orbit.js").read_text("utf8"))
     )
 

@@ -8,7 +8,7 @@
 main{max-width:1420px;margin:auto;padding:22px 3.5vw 25px}.hero{position:relative;overflow:hidden;padding:23px 30px;min-height:214px;margin-bottom:18px}.hero h1{font:650 32px "Segoe UI","Microsoft YaHei UI";margin:10px 0 3px;width:max-content}.hero p{margin:4px 0 17px;font-size:13px;max-width:63%}.hero .copy{position:relative;pointer-events:none}.hero button{pointer-events:auto}.eyebrow,.pill{padding:4px 10px;display:inline-flex;align-items:center;gap:6px}.dot{width:6px;height:6px;background:currentColor;box-shadow:0 0 10px currentColor;border-radius:50%}.orbital-svg{position:absolute;height:150%;top:-25%;width:41%;right:1%;overflow:visible}.eyebrow{background:none;border:0;box-shadow:none;padding:0;font-size:12px;letter-spacing:1px}.actions{gap:10px}.btn{font-size:13px;padding:9px 16px;white-space:nowrap}.btn svg{width:16px;vertical-align:-3px;margin-right:7px}.subtle{font-size:12px;color:#a8bbd3}.muted{color:#96a9c7;font-size:12px;line-height:1.75}.columns{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(265px,1fr);gap:18px;align-items:start}.panel{padding:18px 20px;min-width:0}.between{justify-content:space-between;gap:10px}h2{font-size:16px;margin:0;font-weight:600}.tabs{gap:4px}.tabs button{font-size:12px;color:#96a9c7;padding:5px 9px;border-radius:6px}.tabs .active{background:#153643;color:#74f7dd}.row{padding:10px 12px;margin-top:8px;gap:11px;min-height:52px}.row strong{font-size:13px;font-weight:600}.row .pill{margin-left:auto;white-space:nowrap;max-width:36%;overflow:hidden;display:block;text-overflow:ellipsis}.row small{font-size:11px;color:#95a6c3;margin-left:7px}.row input{width:16px;height:16px;accent-color:#4adac5;cursor:pointer;margin:0}.logo{width:30px;height:30px;border-radius:9px;justify-content:center;flex:none}.logo svg{width:18px;height:18px}.pill.error,.error{color:#ffae9f}.pill.available{color:#ffd889}.note{margin-top:10px}aside{display:grid;gap:14px}.panel p{margin:9px 0}.text{color:#62e4d6;font-size:12px;padding:4px 0}.thin{padding:7px 11px;font-size:12px}.line{gap:8px;flex-wrap:wrap}.switch{flex-shrink:0}.panel select{border:1px solid #283953;background:#0b1425;border-radius:7px;padding:7px;width:100%;font-size:12px;margin:12px 0 4px}.log{margin:16px 0 0;min-height:290px;max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:2}.logpage{margin-top:18px}.path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}dialog{background:#111f37;color:white;border:1px solid #31516b;border-radius:16px;max-width:425px;padding:24px}dialog p{font-size:14px;line-height:1.8;white-space:pre-line}dialog::backdrop{background:#010614ad}#notice{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:12px 24px;background:#183447;border:1px solid #40b5b7;border-radius:12px;box-shadow:0 6px 24px #0007;z-index:9}body.busy .hero:after{position:absolute;content:"";height:2px;width:46%;bottom:0;background:linear-gradient(90deg,transparent,#50eadc,transparent);animation:move 1.6s linear infinite}@keyframes move{from{left:-46%}to{left:100%}}[hidden]{display:none!important}@media(max-width:960px){.row small{display:block;margin:0}.panel{padding:15px}.hero{padding-left:22px}.row{gap:7px}.tabs button{padding:5px}.hero p{max-width:67%}.hero h1{font-size:28px}.orbital-svg{right:-2%;width:39%}.columns{gap:12px}.row .pill{max-width:32%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body>
-<header class="top"><div class="brand"><svg width="39" height="35" viewBox="0 0 48 40"><defs><linearGradient id="brand" x2=".7" y2="1"><stop stop-color="#aaffed"/><stop offset="1" stop-color="#1390d3"/></linearGradient></defs><circle cx="24" cy="20" r="14" fill="url(#brand)"/><ellipse cx="24" cy="20" rx="23" ry="7" stroke="#85f7ea" stroke-width="2" fill="none" transform="rotate(-25 24 20)"/><circle cx="41" cy="8" r="3" fill="#ffd079"/></svg>Antigravity Sync</div><small>v0.2.0</small><div class="nav"><button id="overview" class="active">同步中心</button><button id="history">运行日志</button><button id="site">GitHub ↗</button></div></header>
+<header class="top"><div class="brand"><svg width="39" height="35" viewBox="0 0 48 40"><defs><linearGradient id="brand" x2=".7" y2="1"><stop stop-color="#aaffed"/><stop offset="1" stop-color="#1390d3"/></linearGradient></defs><circle cx="24" cy="20" r="14" fill="url(#brand)"/><ellipse cx="24" cy="20" rx="23" ry="7" stroke="#85f7ea" stroke-width="2" fill="none" transform="rotate(-25 24 20)"/><circle cx="41" cy="8" r="3" fill="#ffd079"/></svg>Antigravity Sync</div><small>v0.3.0</small><div class="nav"><button id="overview" class="active">同步中心</button><button id="market">插件市场</button><button id="history">运行日志</button><button id="site">GitHub ↗</button></div></header>
 <main>
 <section class="hero"><!--PLANET--><div class="copy">
 <div class="eyebrow"><i class="dot"></i><span id="status">正在读取本机状态</span></div>
@@ -19,13 +19,18 @@ main{max-width:1420px;margin:auto;padding:22px 3.5vw 25px}.hero{position:relativ
 <div class="columns" id="home">
 <section class="panel"><div class="between"><h2>同步组件</h2><div class="tabs"><button class="active" id="installed" disabled>已识别</button><button id="all" disabled>全部</button><button id="toggle" disabled>全选</button></div></div>
 <div id="list"></div><div class="between note"><span class="muted" id="count"></span><button class="text" id="plugins">打开插件目录 ↗</button></div></section>
-<aside><section class="panel"><div class="between"><h2>自动同步</h2><button id="auto" class="switch" role="switch" aria-label="自动同步" aria-checked="false" disabled></button></div><p class="muted" id="task">登录后每 5 分钟检查本地变化，每 6 小时巡检插件。</p><button class="text" id="save" hidden>保存所选组件</button></section>
+<aside><section class="panel"><div class="between"><h2>界面语言</h2><span id="langstate" class="muted"></span></div>
+<div class="line" style="margin-top:12px;gap:10px"><button class="btn thin primary" id="zh">一键汉化</button><button class="btn thin" id="en">恢复英文</button></div></section><section class="panel"><div class="between"><h2>自动同步</h2><button id="auto" class="switch" role="switch" aria-label="自动同步" aria-checked="false" disabled></button></div><p class="muted" id="task">登录后每 5 分钟检查本地变化，每 6 小时巡检插件。</p><button class="text" id="save" hidden>保存所选组件</button></section>
 <section class="panel"><div class="between"><h2>备份与恢复</h2><button class="text" id="backup">打开目录 ↗</button></div>
 <select id="points" aria-label="同版本资源备份"></select><div class="between"><span class="muted">仅恢复客户端资源</span><button id="restore" class="btn thin" disabled>恢复</button></div></section>
 <section class="panel"><div class="between"><h2>本机信息</h2><button class="text" id="refresh">刷新</button></div><p class="muted path" id="dir"></p><div class="muted" id="last"></div></section></aside>
 </div>
 <section class="panel logpage" id="logpage" hidden><div class="between"><h2>运行日志</h2><div class="line"><button class="btn thin" id="reload">刷新日志</button><button class="text" id="folder">打开日志目录 ↗</button></div></div><pre class="log" id="log"></pre></section>
-</main>
+<section class="panel" id="store" hidden>
+<div class="between"><div class="tabs" id="platforms"><button data-p="agy" class="active">反重力</button><button data-p="codex">Codex</button><button data-p="dsh">DeepSeek Harness</button></div>
+<form class="line" id="search"><input type="search" id="query" maxlength="48" placeholder="搜索插件名称" aria-label="插件名称"><button class="btn primary thin">在线搜索</button></form></div>
+<div class="between note"><span class="muted" id="hint" role="status"></span><label><input type="checkbox" id="local"> 仅本机</label></div>
+<div id="cards"></div></section></main>
 <dialog id="confirm"><h2 id="question"></h2><p id="explain"></p><div class="actions"><button class="btn primary" id="yes">确认</button><button class="btn" id="no">取消</button></div></dialog>
 <div id="notice" role="status"></div>
 <script>
@@ -37,7 +42,8 @@ const icons=['M3 5h12M9 2v3M5 8q2 6 9 9M13 5q-1 9-10 13M13 22l5-13 5 13M15 18h6'
 function toast(s){clearTimeout(timer);$('notice').textContent=s;$('notice').style.display='block';timer=setTimeout(()=>$('notice').style.display='none',4800)}
 function ask(title,detail,cb){$('question').textContent=title;$('explain').textContent=detail;$('yes').onclick=()=>{$('confirm').close();cb()};$('no').onclick=()=>$('confirm').close();$('confirm').showModal()}
 function info(s){$('subtitle').textContent=s}
-function show(logs){$('home').hidden=logs;$('logpage').hidden=!logs;$('history').classList.toggle('active',logs);$('overview').classList.toggle('active',!logs)}
+/*MARKET*/
+function show(logs){$('store').hidden=true;$('market').classList.remove('active');$('home').hidden=logs;$('logpage').hidden=!logs;$('history').classList.toggle('active',logs);$('overview').classList.toggle('active',!logs)}
 function refreshRows(){
  if(!data)return;
  $('all').disabled=$('installed').disabled=busy; $('list').replaceChildren();
@@ -57,6 +63,8 @@ function refreshRows(){
  $('all').classList.toggle('active',all);$('installed').classList.toggle('active',!all);buttons()
 }
 function buttons(){
+ $('zh').disabled=busy||!data.version;$('en').disabled=busy||!data.english;
+ $('langstate').textContent=data.stay_en?'自动汉化已暂停':data.english?'英文备份可用':'暂无英文备份';
  $('count').textContent='已选择 '+chosen.size+' 项';
  $('toggle').textContent=chosen.size===data.rows.filter(r=>r.installed).length?'取消全选':'全选';
  $('apply').disabled=busy||!chosen.size||!data.version;$('scan').disabled=busy||!data.version;
@@ -66,9 +74,10 @@ function buttons(){
  $('last').textContent='上次检查　'+data.last;
 }
 function render(){
+ if(data.stay_en)chosen.delete('zh');
  $('status').textContent=!data.version?'等待选择客户端':data.running?'客户端运行中':'客户端已退出';
  $('title').textContent=data.version?'Antigravity  '+data.version:'选择反重力安装目录';
- $('dir').textContent=data.folder;$('dir').title=data.folder;
+ $('dir').textContent=data.folder.replace(/^([A-Z]:\\Users\\)[^\\]+/i,'%USERPROFILE%');$('dir').title=data.folder;
  $('log').textContent=data.logs.join('\n')||'还没有运行记录。';
  $('task').textContent=({on:'每 5 分钟检查本地变化，每 6 小时巡检插件。退出反重力后自动安装。',off:'开启后在后台维护所选组件，反重力退出后再安装。',legacy:'已检测到独立自动任务。由原任务管理，避免重复更新。',cli:'已有脚本版计划任务，请用原脚本管理。',unknown:'无法读取计划任务，请检查系统服务。'})[data.task];
  $('auto').setAttribute('aria-checked',['on','legacy','cli'].includes(data.task));

@@ -77,7 +77,7 @@ class SyncTests(unittest.TestCase):
             sync.guard("2.42.0")
 
     def test_backup_and_install(self):
-        self.app.write_bytes(b"original")
+        self.app.write_bytes(fixture().replace(b"void 0", b"void 1"))
 
         def download(_, path):
             path.write_bytes(fixture())
@@ -98,7 +98,9 @@ class SyncTests(unittest.TestCase):
                 },
                 "2.42.0",
             )
-        self.assertEqual((backup / "app.asar").read_bytes(), b"original")
+        self.assertEqual(
+            (backup / "app.asar").read_bytes(), fixture().replace(b"void 0", b"void 1")
+        )
         self.assertEqual(self.app.read_bytes(), fixture())
 
     def test_plugin_upgrade(self):

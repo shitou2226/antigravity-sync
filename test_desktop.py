@@ -101,3 +101,66 @@ class DesktopTests(unittest.TestCase):
         (point / "app.asar").write_bytes(b"broken")
         self.assertIn("error", self.api.restore(point.name))
         self.assertEqual(self.file.read_bytes(), fixture())
+
+    def test_language_roundtrip(self):
+        new = fixture().replace(b"void 0", "中文".encode())
+        entry = {"browser_download_url": "offline", "digest": "sha256:" + sync.sha(new)}
+        with (
+            patch.object(sync, "plan", return_value=entry),
+            patch.object(sync, "get", side_effect=lambda _, p: p.write_bytes(new)),
+        ):
+            self.assertTrue(self.api.language("zh")["ok"])
+        self.assertEqual(self.file.read_bytes(), new)
+        self.assertTrue(self.api.language("en")["ok"])
+        self.assertTrue(self.api.snapshot()["stay_en"])
+        self.assertEqual(self.file.read_bytes(), fixture())
+        with (
+            patch.object(sys, "argv", ["sync", "watch"]),
+            patch.object(sync, "plan") as plan,
+        ):
+            self.assertEqual(sync.main(), 0)
+            plan.assert_not_called()
+
+    def test_reject_localized_or_tampered_original(self):
+        self.file.write_bytes(fixture().replace(b"void 0", "中文".encode()))
+        sync.remember(self.file, "2.42.0")
+        self.assertFalse(self.api.snapshot()["english"])
+        self.file.write_bytes(fixture())
+        sync.remember(self.file, "2.42.0")
+        sync.original("2.42.0").write_bytes(b"bad")
+        self.assertIn("error", self.api.language("en"))
+        self.assertEqual(self.file.read_bytes(), fixture())
+
+    def test_park_plugin(self):
+        plugin = sync.PLUGINS / "agy-capsule"
+        plugin.mkdir(parents=True)
+        (plugin / "custom").write_text("keep")
+        self.assertTrue(self.api.plugin("agy", plugin.name, "停用")["ok"])
+        self.assertFalse(plugin.exists())
+        self.assertTrue(self.api.plugin("agy", plugin.name, "启用")["ok"])
+        self.assertEqual((plugin / "custom").read_text(), "keep")
+
+    def test_reject_unknown(self):
+        self.assertIn("error", self.api.plugin("agy", "../other", "安装"))
+        self.assertIn("error", self.api.source("https://github.com.evil.test/a/b"))
+        with patch.object(sync, "get") as get:
+            self.assertIn("error", self.api.catalog("agy", "sk-example", True))
+            get.assert_not_called()
+
+    def test_market_offline(self):
+        with patch.object(sync, "get", side_effect=OSError):
+            data = self.api.catalog("agy", "capsule", True)
+            self.assertTrue(data["warning"])
+            self.assertEqual(data["rows"][0]["key"], "agy-capsule")
+
+    def test_codex_cli_selection(self):
+        import market
+
+        key = "demo@sample"
+        rows = [{key: {"installed": n}} for n in (False, True)]
+        with (
+            patch.object(market, "inventory", side_effect=rows),
+            patch.object(market, "codex") as run,
+        ):
+            self.assertTrue(self.api.plugin("codex", key, "安装")["ok"])
+            run.assert_called_once_with("add", key)

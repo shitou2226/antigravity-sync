@@ -19,7 +19,31 @@
 
 下载后双击运行，无需安装 Python。适用于 Windows 10/11 x64，需要 Microsoft Edge WebView2 运行时、PowerShell 和 curl。使用 Git 仓库版插件时还需要 Git for Windows。当前 EXE 未签名，可用 PowerShell 的 `Get-FileHash .\AntigravitySync.exe` 核对发布页校验值。
 
-![Antigravity Sync Windows 桌面版界面预览](docs/desktop.png)
+[一分钟操作视频 · 中文字幕](https://github.com/shitou2226/antigravity-sync/releases/download/v0.3.0/demo.mp4) · [MIT 许可证](LICENSE)
+
+![在反重力 2.42.0 独立副本上切换语言、启停插件和搜索三个插件目录](docs/demo.gif)
+
+### 切换语言
+
+完全退出反重力，点 **一键汉化**。工具会下载同版本社区资源，校验摘要，备份当前文件并替换。重新打开反重力即可看到中文。
+
+点 **恢复英文** 会备份当前资源并恢复同版本英文副本，之后后台只检查选中的插件。需要重新启用中文时点 **一键汉化**。旧版脚本任务请先用新版安装脚本按原选项重新注册。
+
+如果恢复按钮不可用，说明本机缺少可识别的同版本英文备份。工具依据包版本与预加载脚本中的汉化特征筛选本地备份，恢复前核对保存的 SHA-256。请使用来源可信的原始安装文件。已在别处汉化且没有原件时，先用官方安装包修复，再执行汉化。
+
+### 插件市场
+
+进入 **插件市场**，切换平台，输入关键词并点 **在线搜索**。勾选 **仅本机** 查看已安装或停用的项目。
+
+| 平台 | 可以做什么 | 试搜 |
+| --- | --- | --- |
+| 反重力 | 安装下表中的 6 个发布版插件，启停已识别插件。两个 Git 插件需先检出。其余 GitHub 候选提供源码链接 | `capsule` |
+| Codex | 从 OpenAI 公共目录和本机市场检索，通过支持 `codex plugin` 的 CLI 安装或移除可管理项 | `gmail` |
+| DeepSeek Harness | 对照 DSH Desktop 本机依赖与 npm 的 dsh-plugin 标签目录，复制包名，到原客户端核对安装 | `compare` |
+
+反重力停用操作会把插件移到同级的 `antigravity-sync-disabled` 目录，启用时移回。操作前先退出反重力。在线搜索会将反重力关键词发给 GitHub，另外两个平台下载公共目录后在本机筛选。请只输入公开插件名，安装前核对作者和源码。
+
+### 自动更新
 
 1. 点 **检查更新** 查看简体中文和已安装插件的状态。未识别客户端时，点 **选择目录** 指向包含 Antigravity.exe 的文件夹。
 2. 勾选需要维护的组件。完全退出反重力后，点 **同步所选**。非 Git 插件会整体替换目录，确认前请留意手动修改。
@@ -131,3 +155,7 @@ python -m venv .venv
 ```
 
 桌面端使用 pywebview 和系统 WebView2 渲染界面，复用官网的星球动画。第三方声明见 [NOTICE](desktop/NOTICE.txt)。
+
+## 许可证
+
+本项目采用 [MIT](LICENSE)。第三方依赖见 [NOTICE](desktop/NOTICE.txt)，汉化资源和插件各自遵循上游许可。

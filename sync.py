@@ -161,7 +161,55 @@ def verify_asar(path, expected, ver):
     require(
         json.loads(file("package.json"))["version"] == ver, "Client version mismatch"
     )
-    file("dist", "preload.js")
+    return file("dist", "preload.js")
+
+
+def original(ver):
+    return HOME / "originals" / ver / "app.asar"
+
+
+def remember(path, ver):
+    dest = original(ver)
+    if dest.exists():
+        return
+    digest = sha(path.read_bytes())
+    if not english(path, digest, ver):
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(".new")
+    shutil.copy2(path, tmp)
+    require(sha(tmp.read_bytes()) == digest, "Bad backup digest")
+    save(dest.with_suffix(".json"), {"sha": digest})
+    tmp.replace(dest)
+
+
+def english(path, digest, ver):
+    script = verify_asar(path, digest, ver).decode("utf8")
+    return "Chinese Localization" not in script and not re.search("[一-鿿]", script)
+
+
+def restore_english(ver):
+    dest = original(ver)
+    require(
+        dest.is_file() and dest.with_suffix(".json").is_file(),
+        "没有同版本英文备份，请用官方安装包修复后再汉化。",
+    )
+    digest = load(dest.with_suffix(".json"))["sha"]
+    require(english(dest, digest, ver), "备份包含汉化内容")
+    guard(ver)
+    if sha(ASAR.read_bytes()) != digest:
+        backup = (
+            HOME / "backups" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-" + ver)
+        )
+        backup.mkdir(parents=True)
+        shutil.copy2(ASAR, backup / "app.asar")
+        with tempfile.TemporaryDirectory(dir=ASAR.parent) as folder:
+            local = Path(folder) / "original.asar"
+            shutil.copy2(dest, local)
+            verify_asar(local, digest, ver)
+            guard(ver)
+            local.replace(ASAR)
+    save(HOME / "language.json", {"mode": "en"})
 
 
 def semver(s):
@@ -238,18 +286,28 @@ def plan(name, ver):
         )
     j = get(base + "/releases/latest")
     if semver(j["tag_name"].removeprefix("v")) > semver(plugin["version"]):
-        if name == "codex-supervisor":
-            asset = next(a for a in j["assets"] if a["name"] == "codex-supervisor.zip")
-            require(
-                re.fullmatch("sha256:[a-f0-9]{64}", asset.get("digest") or ""),
-                "Missing ZIP digest",
-            )
-        else:
-            commit = get(base + "/commits/" + j["tag_name"])["sha"]
-            require(re.fullmatch("[a-f0-9]{40}", commit), "Invalid release commit")
-            j["pinned"] = commit
-        return j
+        return pinned(name, j)
     return None
+
+
+def pinned(name, j):
+    require(
+        name in NATIVE or name in ("agy-capsule", "codex-supervisor"),
+        "Unsupported plugin",
+    )
+    semver(j["tag_name"].removeprefix("v"))
+    base = "https://api.github.com/repos/" + SOURCES[name]
+    if name == "codex-supervisor":
+        asset = next(a for a in j["assets"] if a["name"] == "codex-supervisor.zip")
+        require(
+            re.fullmatch("sha256:[a-f0-9]{64}", asset.get("digest") or ""),
+            "Missing ZIP digest",
+        )
+    else:
+        commit = get(base + "/commits/" + j["tag_name"])["sha"]
+        require(re.fullmatch("[a-f0-9]{40}", commit), "Invalid release commit")
+        j["pinned"] = commit
+    return j
 
 
 def unpack_plugin(archive, name, tree):
@@ -335,7 +393,7 @@ def swap(src, dst, backup):
         raise
 
 
-def apply(name, j, ver):
+def apply(name, j, ver, *, install=False):
     backup = (
         HOME / "backups" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-" + ver)
     )
@@ -348,6 +406,7 @@ def apply(name, j, ver):
             guard(ver)
             backup.mkdir(parents=True)
             shutil.copy2(ASAR, backup / "app.asar")
+            remember(backup / "app.asar", ver)
             with tempfile.TemporaryDirectory(dir=ASAR.parent) as folder:
                 local = Path(folder) / "staged.asar"
                 shutil.copy2(archive, local)
@@ -403,7 +462,12 @@ def apply(name, j, ver):
                 require(entry.exists(), "Missing plugin runtime")
             guard(ver)
             backup.mkdir(parents=True)
-            swap(tree, PLUGINS / name, backup / name)
+            if install:
+                PLUGINS.mkdir(parents=True, exist_ok=True)
+                require(not (PLUGINS / name).exists(), "插件已安装")
+                tree.rename(PLUGINS / name)
+            else:
+                swap(tree, PLUGINS / name, backup / name)
     return backup
 
 
@@ -464,6 +528,13 @@ def main():
         except OSError:
             return 0
         sig = signature()
+        if (
+            args.mode == "watch"
+            and load_state(HOME / "language.json").get("mode") == "en"
+        ):
+            targets = [t for t in targets if t != "zh"]
+            if not targets:
+                return 0
         if (
             args.mode == "watch"
             and state.exists()
